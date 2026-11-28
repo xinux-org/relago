@@ -191,7 +191,6 @@ let
         Restart = "on-failure";
         RestartSec = "5s";
         ExecStart = "${lib.getBin fpkg}/bin/relago daemon";
-        ExecReload = "${pkgs.coreutils}/bin/kill -s HUP $MAINPID";
         ReadWritePaths = [
           cfg.data-dir
           cfg.tmp-dir

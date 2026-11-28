@@ -10,15 +10,9 @@ use utils::config::{Config, ConfigLayer, CONFIG};
 const CONFIG_FILE: &str = "/var/lib/relago/config.toml";
 
 pub fn run() -> anyhow::Result<()> {
-    match Config::get_config(CONFIG_FILE) {
-        Ok(config) => {
-            CONFIG.set(move || config.clone());
-        }
-        Err(e) => {
-            println!("An error occurred: {e}");
-            process::exit(1)
-        }
-    }
+    let config =
+        Config::get_config(CONFIG_FILE).with_context(|| format!("loading {CONFIG_FILE}"))?;
+    CONFIG.set(move || config.clone());
 
     let tmp_dir = CONFIG.get().tmp_dir.to_string_lossy().into_owned();
 
@@ -29,15 +23,10 @@ pub fn run() -> anyhow::Result<()> {
         )
         .init();
 
-    let matches = build_cli_command().get_matches();
-
-    handle_matches(&matches, tmp_dir)?;
-
-    Ok(())
-}
-
-fn build_cli_command() -> Command {
-    command!() // requires `cargo` feature
+    let matches = command!() // requires `cargo` feature
+        // without a subcommand clap prints the usage and exits with code 2.
+        .subcommand_required(true)
+        .arg_required_else_help(true)
         .subcommand(
             Command::new("exec")
                 .about("Run daemon")
@@ -108,6 +97,8 @@ fn build_cli_command() -> Command {
                 ),
         )
         .subcommand(Command::new("setup-key").about("Setup GPG keys"))
+        .get_matches();
+    handle_matches(&matches, tmp_dir)
 }
 
 fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
@@ -156,17 +147,11 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             println!("Relago daemon application is started without fuckery!!!");
             let runtime = tokio::runtime::Runtime::new()?;
 
-            runtime.block_on(async {
-                match journal::run().await {
-                    Ok(()) => {
-                        println!("Started");
-                    }
-                    Err(e) => {
-                        eprintln!("Daemon error: {e}");
-                    }
-                }
-            });
-            Ok(())
+            // propagate the daemon's error, so the process exits non-zero
+            // and systemd's `Restart=on-failure` restarts it.
+            runtime
+                .block_on(journal::run())
+                .context("relago daemon stopped")
         }
         Some(("gui", _sub_matches)) => {
             let runtime = tokio::runtime::Runtime::new()?;
@@ -213,21 +198,25 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             setup_key::init()?;
             Ok(())
         }
-        _ => {
-            println!("`No subcommand argument spesified`");
-            Ok(())
-        }
+        // Unreachable with `subcommand_required(true)`, but never exit 0 here.
+        Some((name, _)) => anyhow::bail!("unknown subcommand `{name}`"),
+        None => anyhow::bail!("no subcommand given"),
     }
 }
 
+// TODO: May be we are depricating in feauture
 fn cmd_exec(cmd: &str) -> anyhow::Result<()> {
     let output = process::Command::new(cmd)
         .output()
         .context("Failed to execute command")?;
 
+    // failing command makes `relago exec` fail too.
     if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        eprintln!("{stderr}");
+        anyhow::bail!(
+            "{cmd} failed with {}: {}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
     }
 
     Ok(())

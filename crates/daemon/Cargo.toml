@@ -12,7 +12,7 @@ dbus-crossroads = {workspace = true}
 nom = {workspace = true}
 crash-event = {path = "../crash-event"}
 gui = {path = "../gui"}
-tokio = "1.51.0"
+tokio = {version = "1.51.0", features = ["signal", "rt", "macros"]}
 proc-macro2.workspace = true
 quote.workspace = true
 zbus.workspace = true

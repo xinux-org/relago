@@ -45,6 +45,14 @@ enum ReportRes {
 // FIXME: use send for journal
 #[allow(clippy::future_not_send)]
 pub async fn run() -> anyhow::Result<()> {
+    let mut hangup = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::hangup())
+        .context("installing the SIGHUP handler")?;
+    tokio::spawn(async move {
+        while hangup.recv().await.is_some() {
+            println!("SIGHUP received: the daemon has nothing to reload, ignoring");
+        }
+    });
+
     let mut registry = PluginRegistry::new();
     registry
         .register(
