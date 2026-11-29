@@ -205,24 +205,8 @@
                 inherit cargoArtifacts;
               }
             );
-          };
 
-          checks.out-of-memory-detection = pkgs.testers.runNixOSTest {
-            name = "out-of-memory-detection";
-            nodes.machine = { config, pkgs, ... }: {
-              imports = [ self.nixosModules.relago ];
-
-              virtualisation = {
-                cores = 8;
-                memorySize = 1024;
-              };
-
-              services.relago.enable = true;
-            };
-            testScript = ''
-              machine.start()
-              machine.wait_for_unit("default.target")
-            '';
+            segfault = import ./nix/test/segfault.nix { inherit self pkgs; };
           };
 
           treefmt = import ./treefmt.nix;
