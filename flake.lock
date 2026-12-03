@@ -25,17 +25,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1772615948,
-        "narHash": "sha256-drgdalyVT30fzURaYALXixkgWtfVbPPdPnT2ysYgk9Q=",
-        "owner": "xinux-org",
-        "repo": "crash",
-        "rev": "d8090e508bd04c8f3dc2177df7892b6a316a2b26",
-        "type": "github"
+        "lastModified": 1795976285,
+        "narHash": "sha256-mfPWgNBN4zWVDKGN62f9WjHXtSjYjfXjEb0cj72Uz7Q=",
+        "ref": "refs/heads/main",
+        "rev": "620d0e209527cff4981de50b31e24a70fd3c40ba",
+        "revCount": 12,
+        "type": "git",
+        "url": "https://git.oss.uzinfocom.uz/xinux/crash"
       },
       "original": {
-        "owner": "xinux-org",
-        "repo": "crash",
-        "type": "github"
+        "type": "git",
+        "url": "https://git.oss.uzinfocom.uz/xinux/crash"
       }
     },
     "flake-compat": {
