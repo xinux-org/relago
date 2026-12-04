@@ -37,7 +37,7 @@ pkgs.testers.runNixOSTest {
     ) modules;
 
     systemd.coredump.enable = true;
-
+    boot.kernel.sysctl."vm.panic_on_oom" = 0;
     virtualisation = {
       cores = 2;
       memorySize = 1024;

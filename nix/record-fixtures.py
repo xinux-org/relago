@@ -35,9 +35,9 @@ RAW = "/tmp/raw"
 OUT = "/tmp/fixtures"
 
 
-def journal_has(matches, grep="."):
-    return f"journalctl --no-pager -o verbose {matches} | grep -q -- {shlex.quote(grep)}"
-
+def journal_has(matches, grep="_BOOT_ID="):
+    # -q: without it, no match prints "-- No entries --", which grep finds.
+    return f"journalctl --no-pager -q -o verbose {matches} | grep -q -- {shlex.quote(grep)}"
 
 def coredump_from(matches):
     return journal_has(f"SYSLOG_IDENTIFIER=systemd-coredump {matches}")
@@ -126,7 +126,7 @@ record(
 system_failure("py-zerodivision", "xinux-py-zerodivision.service")
 system_failure("py-memory", "xinux-py-memory.service")
 
-# Memory.
+# Memory. Errored
 unit = "xinux-case-mem-kernel-oom.service"
 record(
     "mem-kernel-oom",

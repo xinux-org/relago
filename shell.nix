@@ -38,6 +38,7 @@ craneLib.devShell {
       self.formatter.${pkgs.stdenv.hostPlatform.system}
       nixfmt-tree
       nil
+      just
 
       # Rust
       rustc
