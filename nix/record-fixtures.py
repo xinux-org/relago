@@ -147,6 +147,7 @@ record(
 # OutOfMemoryError and exits 0, so wait for "Deactivated successfully". Not
 # via systemctl show: systemd unloads a unit that stopped cleanly, and a
 # reloaded unit reports inactive with every timestamp 0.
+# FIXME: fix naming problems in feauture
 unit = "outofmemory.service"
 record(
     "java-outofmemory",
