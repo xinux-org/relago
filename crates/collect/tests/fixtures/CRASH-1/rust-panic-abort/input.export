@@ -1,57 +1,57 @@
-__CURSOR=s=30000000000000000000000000000001;i=3b4;b=20000000000000000000000000000001;m=185b687;t=661cd423760a0;x=b76d2fd7177a69e
-__REALTIME_TIMESTAMP=1796384067379360
-__MONOTONIC_TIMESTAMP=25540231
+__CURSOR=s=30000000000000000000000000000001;i=3b4;b=20000000000000000000000000000001;m=18f896d;t=661d9250b4e8e;x=bfa1f328792d6c91
+__REALTIME_TIMESTAMP=1796435117559438
+__MONOTONIC_TIMESTAMP=26184045
 __SEQNUM=948
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
-SYSLOG_IDENTIFIER=systemd
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
 _UID=0
 _GID=0
-_TRANSPORT=journal
+SYSLOG_FACILITY=3
 TID=1
 CODE_FILE=src/core/job.c
-CODE_LINE=815
-CODE_FUNC=job_emit_done_message
+SYSLOG_IDENTIFIER=systemd
 JOB_TYPE=start
-JOB_RESULT=done
-MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_TRANSPORT=journal
 _PID=1
 _COMM=systemd
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
 _CAP_EFFECTIVE=1ffffffffff
 _SYSTEMD_CGROUP=/init.scope
 _SYSTEMD_UNIT=init.scope
 _SYSTEMD_SLICE=-.slice
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
-_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
 MESSAGE=Started Crash fixture case rust-panic-abort.
 JOB_ID=890
-INVOCATION_ID=8783f357237e4475acdbc01f1e7b2a0b
+INVOCATION_ID=99a55a1299b44ac1a4c5b7940ad6ecfb
 UNIT=xinux-case-rust-panic-abort.service
-_SOURCE_REALTIME_TIMESTAMP=1796384067379347
+_SOURCE_REALTIME_TIMESTAMP=1796435117559390
 
-__CURSOR=s=30000000000000000000000000000001;i=3b5;b=20000000000000000000000000000001;m=185f065;t=661cd42379a7f;x=c24f1f503afc38b8
-__REALTIME_TIMESTAMP=1796384067394175
-__MONOTONIC_TIMESTAMP=25555045
+__CURSOR=s=30000000000000000000000000000001;i=3b5;b=20000000000000000000000000000001;m=18fd881;t=661d9250b9da1;x=601481302e65ef88
+__REALTIME_TIMESTAMP=1796435117579681
+__MONOTONIC_TIMESTAMP=26204289
 __SEQNUM=949
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
-_SYSTEMD_SLICE=system.slice
-_TRANSPORT=stdout
 _MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
 _RUNTIME_SCOPE=system
+_SYSTEMD_SLICE=system.slice
+SYSLOG_FACILITY=3
+_TRANSPORT=stdout
 _CAP_EFFECTIVE=0
-_STREAM_ID=685e6e40369c4828b626921da1961782
+_STREAM_ID=b8d7e03aff044424a361f17861b22c4f
 SYSLOG_IDENTIFIER=main
-MESSAGE=thread 'main' (1460) panicked at /nix/store/akkc47hsf6ndsdqdzxyb2rzlsidm5vdw-panic.rs:3:5:
-_PID=1460
+MESSAGE=thread 'main' (1462) panicked at /nix/store/akkc47hsf6ndsdqdzxyb2rzlsidm5vdw-panic.rs:3:5:
+_PID=1462
 _UID=991
 _GID=989
 _COMM=main
@@ -59,25 +59,25 @@ _EXE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1
 _CMDLINE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
 _SYSTEMD_CGROUP=/system.slice/xinux-case-rust-panic-abort.service
 _SYSTEMD_UNIT=xinux-case-rust-panic-abort.service
-_SYSTEMD_INVOCATION_ID=8783f357237e4475acdbc01f1e7b2a0b
+_SYSTEMD_INVOCATION_ID=99a55a1299b44ac1a4c5b7940ad6ecfb
 
-__CURSOR=s=30000000000000000000000000000001;i=3b6;b=20000000000000000000000000000001;m=185f065;t=661cd42379a7f;x=a4c816646c492ff1
-__REALTIME_TIMESTAMP=1796384067394175
-__MONOTONIC_TIMESTAMP=25555045
+__CURSOR=s=30000000000000000000000000000001;i=3b6;b=20000000000000000000000000000001;m=18fd881;t=661d9250b9da1;x=d3aeae3f82f5bd3c
+__REALTIME_TIMESTAMP=1796435117579681
+__MONOTONIC_TIMESTAMP=26204289
 __SEQNUM=950
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
-_SYSTEMD_SLICE=system.slice
-_TRANSPORT=stdout
 _MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
 _RUNTIME_SCOPE=system
+_SYSTEMD_SLICE=system.slice
+SYSLOG_FACILITY=3
+_TRANSPORT=stdout
 _CAP_EFFECTIVE=0
-_STREAM_ID=685e6e40369c4828b626921da1961782
+_STREAM_ID=b8d7e03aff044424a361f17861b22c4f
 SYSLOG_IDENTIFIER=main
-_PID=1460
+_PID=1462
 _UID=991
 _GID=989
 _COMM=main
@@ -85,26 +85,26 @@ _EXE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1
 _CMDLINE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
 _SYSTEMD_CGROUP=/system.slice/xinux-case-rust-panic-abort.service
 _SYSTEMD_UNIT=xinux-case-rust-panic-abort.service
-_SYSTEMD_INVOCATION_ID=8783f357237e4475acdbc01f1e7b2a0b
+_SYSTEMD_INVOCATION_ID=99a55a1299b44ac1a4c5b7940ad6ecfb
 MESSAGE=crash fixture: panic with panic=abort
 
-__CURSOR=s=30000000000000000000000000000001;i=3b7;b=20000000000000000000000000000001;m=185f065;t=661cd42379a7f;x=80232e73453802aa
-__REALTIME_TIMESTAMP=1796384067394175
-__MONOTONIC_TIMESTAMP=25555045
+__CURSOR=s=30000000000000000000000000000001;i=3b7;b=20000000000000000000000000000001;m=18fd881;t=661d9250b9da1;x=f7459628ab849067
+__REALTIME_TIMESTAMP=1796435117579681
+__MONOTONIC_TIMESTAMP=26204289
 __SEQNUM=951
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
-_SYSTEMD_SLICE=system.slice
-_TRANSPORT=stdout
 _MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
 _RUNTIME_SCOPE=system
+_SYSTEMD_SLICE=system.slice
+SYSLOG_FACILITY=3
+_TRANSPORT=stdout
 _CAP_EFFECTIVE=0
-_STREAM_ID=685e6e40369c4828b626921da1961782
+_STREAM_ID=b8d7e03aff044424a361f17861b22c4f
 SYSLOG_IDENTIFIER=main
-_PID=1460
+_PID=1462
 _UID=991
 _GID=989
 _COMM=main
@@ -112,113 +112,113 @@ _EXE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1
 _CMDLINE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
 _SYSTEMD_CGROUP=/system.slice/xinux-case-rust-panic-abort.service
 _SYSTEMD_UNIT=xinux-case-rust-panic-abort.service
-_SYSTEMD_INVOCATION_ID=8783f357237e4475acdbc01f1e7b2a0b
+_SYSTEMD_INVOCATION_ID=99a55a1299b44ac1a4c5b7940ad6ecfb
 MESSAGE=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
-__CURSOR=s=30000000000000000000000000000001;i=3b8;b=20000000000000000000000000000001;m=18600f2;t=661cd4237ab0c;x=f87eb14da529535c
-__REALTIME_TIMESTAMP=1796384067398412
-__MONOTONIC_TIMESTAMP=25559282
+__CURSOR=s=30000000000000000000000000000001;i=3b8;b=20000000000000000000000000000001;m=18ff4b1;t=661d9250bb9d1;x=33658150c721c981
+__REALTIME_TIMESTAMP=1796435117586897
+__MONOTONIC_TIMESTAMP=26211505
 __SEQNUM=952
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
 _UID=0
 _GID=0
+SYSLOG_FACILITY=3
 _TRANSPORT=journal
 _CAP_EFFECTIVE=1ffffffffff
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
 CODE_FILE=src/coredump/coredump-kernel-helper.c
 CODE_LINE=49
 CODE_FUNC=coredump_kernel_helper
 SYSLOG_IDENTIFIER=systemd-coredump
 _COMM=systemd-coredum
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-coredump
-TID=1468
-MESSAGE=Process 1460 (main) of user 991 terminated abnormally with signal 6/ABRT, processing...
-_PID=1468
-_CMDLINE=/nix/store/6wwlddz50m13q4w6w24rb7qk96c0q6j5-systemd/lib/systemd/systemd-coredump 1460 991 989 6 1796384067 18446744073709551615 machine 1 3
-_SOURCE_REALTIME_TIMESTAMP=1796384067398398
+TID=1470
+MESSAGE=Process 1462 (main) of user 991 terminated abnormally with signal 6/ABRT, processing...
+_PID=1470
+_CMDLINE=/nix/store/6wwlddz50m13q4w6w24rb7qk96c0q6j5-systemd/lib/systemd/systemd-coredump 1462 991 989 6 1796435117 18446744073709551615 machine 1 3
+_SOURCE_REALTIME_TIMESTAMP=1796435117586876
 
-__CURSOR=s=30000000000000000000000000000001;i=3b9;b=20000000000000000000000000000001;m=1860fe6;t=661cd4237ba00;x=116cdb3c65b52940
-__REALTIME_TIMESTAMP=1796384067402240
-__MONOTONIC_TIMESTAMP=25563110
+__CURSOR=s=30000000000000000000000000000001;i=3b9;b=20000000000000000000000000000001;m=1900b28;t=661d9250bd04a;x=a93357c613dfd157
+__REALTIME_TIMESTAMP=1796435117592650
+__MONOTONIC_TIMESTAMP=26217256
 __SEQNUM=953
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
-SYSLOG_IDENTIFIER=systemd
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
 _UID=0
 _GID=0
-_TRANSPORT=journal
+SYSLOG_FACILITY=3
 TID=1
 CODE_FILE=src/core/job.c
-CODE_LINE=815
-CODE_FUNC=job_emit_done_message
+SYSLOG_IDENTIFIER=systemd
 JOB_TYPE=start
-JOB_RESULT=done
-MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_TRANSPORT=journal
 _PID=1
 _COMM=systemd
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
 _CAP_EFFECTIVE=1ffffffffff
 _SYSTEMD_CGROUP=/init.scope
 _SYSTEMD_UNIT=init.scope
 _SYSTEMD_SLICE=-.slice
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
-_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
-MESSAGE=Started Process Core Dump (PID 1468/UID 0).
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+MESSAGE=Started Process Core Dump (PID 1470/UID 0).
 JOB_ID=957
-INVOCATION_ID=1b888013d56246a39c13d5cba714e547
-UNIT=systemd-coredump@3-3-1468_1469-0.service
-_SOURCE_REALTIME_TIMESTAMP=1796384067402231
+INVOCATION_ID=0bc56699e76f4a1785331a7a416a870e
+UNIT=systemd-coredump@3-4098-1470_1471-0.service
+_SOURCE_REALTIME_TIMESTAMP=1796435117592548
 
-__CURSOR=s=30000000000000000000000000000001;i=3ba;b=20000000000000000000000000000001;m=1874d40;t=661cd4238f758;x=4abce4867612039a
-__REALTIME_TIMESTAMP=1796384067483480
-__MONOTONIC_TIMESTAMP=25644352
+__CURSOR=s=30000000000000000000000000000001;i=3ba;b=20000000000000000000000000000001;m=190dc44;t=661d9250ca165;x=b5466476b0ecaf7e
+__REALTIME_TIMESTAMP=1796435117646181
+__MONOTONIC_TIMESTAMP=26270788
 __SEQNUM=954
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
+_MACHINE_ID=10000000000000000000000000000001
 _HOSTNAME=machine
-PRIORITY=4
+_RUNTIME_SCOPE=system
 SYSLOG_FACILITY=3
 _TRANSPORT=journal
 _CAP_EFFECTIVE=1ffffffffff
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
+PRIORITY=4
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-coredump
 _UID=151
 _GID=996
 _SYSTEMD_SLICE=system-systemd\x2dcoredump.slice
-TID=1471
+TID=1473
 CODE_FILE=src/shared/elf-util.c
 CODE_LINE=566
 CODE_FUNC=module_callback
 SYSLOG_IDENTIFIER=(sd-parse-elf)
 MESSAGE=Could not parse number of program headers from core file: invalid `Elf' handle
-_PID=1471
+_PID=1473
 _COMM=(sd-parse-elf)
 _CMDLINE="(sd-parse-elf)"
-_SYSTEMD_CGROUP=/system.slice/system-systemd\x2dcoredump.slice/systemd-coredump@3-3-1468_1469-0.service
-_SYSTEMD_UNIT=systemd-coredump@3-3-1468_1469-0.service
-_SYSTEMD_INVOCATION_ID=1b888013d56246a39c13d5cba714e547
-_SOURCE_REALTIME_TIMESTAMP=1796384067483459
+_SYSTEMD_CGROUP=/system.slice/system-systemd\x2dcoredump.slice/systemd-coredump@3-4098-1470_1471-0.service
+_SYSTEMD_UNIT=systemd-coredump@3-4098-1470_1471-0.service
+_SYSTEMD_INVOCATION_ID=0bc56699e76f4a1785331a7a416a870e
+_SOURCE_REALTIME_TIMESTAMP=1796435117646164
 
-__CURSOR=s=30000000000000000000000000000001;i=3bb;b=20000000000000000000000000000001;m=1877c8e;t=661cd423926a8;x=bcdfffc3726808ae
-__REALTIME_TIMESTAMP=1796384067495592
-__MONOTONIC_TIMESTAMP=25656462
+__CURSOR=s=30000000000000000000000000000001;i=3bb;b=20000000000000000000000000000001;m=1910fab;t=661d9250cd4cc;x=e6549e7c54ed2b59
+__REALTIME_TIMESTAMP=1796435117659340
+__MONOTONIC_TIMESTAMP=26283947
 __SEQNUM=955
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
-_TRANSPORT=journal
 _MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
 _RUNTIME_SCOPE=system
+_TRANSPORT=journal
 _CAP_EFFECTIVE=0
 SYSLOG_IDENTIFIER=systemd-coredump
 _COMM=systemd-coredum
@@ -249,16 +249,16 @@ Max realtime priority     0                    0
 Max realtime timeout      unlimited            unlimited            us        
 
 COREDUMP_PROC_MOUNTINFO
-ì      34 1 253:0 / / rw,relatime shared:1 - ext4 /dev/vda rw
+Æ      34 1 253:0 / / rw,relatime shared:1 - ext4 /dev/vda rw
 65 34 0:30 / /nix/.rw-store rw,relatime shared:2 - tmpfs tmpfs rw,mode=755
-68 34 0:25 / /run rw,nosuid,nodev shared:3 - tmpfs tmpfs rw,size=246736k,nr_inodes=819200,mode=755
+68 34 0:25 / /run rw,nosuid,nodev shared:3 - tmpfs tmpfs rw,size=246740k,nr_inodes=819200,mode=755
 74 34 0:31 / /nix/.ro-store rw,relatime shared:6 - 9p nix-store rw,cache=0xf,access=client,msize=16384,trans=virtio
-77 34 0:33 / /tmp/xchg rw,relatime shared:7 - 9p xchg rw,access=client,msize=16384,trans=virtio
-80 34 0:32 / /tmp/shared rw,relatime shared:8 - 9p shared rw,access=client,msize=16384,trans=virtio
+77 34 0:32 / /tmp/xchg rw,relatime shared:7 - 9p xchg rw,access=client,msize=16384,trans=virtio
+78 34 0:33 / /tmp/shared rw,relatime shared:8 - 9p shared rw,access=client,msize=16384,trans=virtio
 85 34 0:34 / /nix/store rw,relatime shared:9 - overlay overlay rw,lowerdir=/sysroot/nix/.ro-store,upperdir=/sysroot/nix/.rw-store/upper,workdir=/sysroot/nix/.rw-store/work,uuid=on
 35 34 0:6 / /dev rw,nosuid shared:11 - devtmpfs devtmpfs rw,size=49348k,nr_inodes=118951,mode=755
 36 35 0:37 / /dev/pts rw,nosuid,noexec,relatime shared:12 - devpts devpts rw,gid=3,mode=620,ptmxmode=666
-37 35 0:38 / /dev/shm rw,nosuid,nodev shared:13 - tmpfs tmpfs rw
+37 35 0:38 / /dev/shm rw,nosuid,nodev shared:13 - tmpfs tmpfs rw,size=493476k
 38 34 0:39 / /proc rw,nosuid,nodev,noexec,relatime shared:14 - proc proc rw
 39 68 0:40 / /run/keys rw,nosuid,nodev,relatime shared:5 - ramfs ramfs rw,mode=750
 41 34 0:22 / /sys rw,nosuid,nodev,noexec,relatime shared:15 - sysfs sysfs rw
@@ -267,16 +267,16 @@ COREDUMP_PROC_MOUNTINFO
 23 41 0:21 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:17 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
 24 41 0:23 / /sys/fs/pstore rw,nosuid,nodev,noexec,relatime shared:18 - pstore none rw
 25 41 0:24 / /sys/fs/bpf rw,nosuid,nodev,noexec,relatime shared:19 - bpf bpf rw,mode=700
-27 68 0:26 / /run/credentials/systemd-journald.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:4 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,noswap
-29 41 0:8 / /sys/kernel/debug rw,nosuid,nodev,noexec,relatime shared:20 - debugfs debugfs rw
-30 35 0:27 / /dev/hugepages rw,nosuid,nodev,relatime shared:21 - hugetlbfs hugetlbfs rw,pagesize=2M
-31 41 0:13 / /sys/kernel/tracing rw,nosuid,nodev,noexec,relatime shared:22 - tracefs tracefs rw
-32 41 0:28 / /sys/fs/fuse/connections rw,nosuid,nodev,noexec,relatime shared:23 - fusectl fusectl rw
-33 35 0:20 / /dev/mqueue rw,nosuid,nodev,noexec,relatime shared:24 - mqueue mqueue rw
-45 41 0:44 / /sys/kernel/config rw,nosuid,nodev,noexec,relatime shared:64 - configfs configfs rw
-47 68 0:45 / /run/wrappers rw,nodev,relatime shared:92 - tmpfs tmpfs rw,mode=755
-52 68 0:48 / /run/user/1000 rw,nosuid,nodev,relatime shared:195 - tmpfs tmpfs rw,size=98692k,nr_inodes=24673,mode=700,uid=1000,gid=100
-59 68 0:54 / /run/credentials/getty@tty1.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:250 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,noswap
+27 35 0:20 / /dev/mqueue rw,nosuid,nodev,noexec,relatime shared:4 - mqueue mqueue rw
+29 41 0:13 / /sys/kernel/tracing rw,nosuid,nodev,noexec,relatime shared:20 - tracefs tracefs rw
+30 35 0:26 / /dev/hugepages rw,nosuid,nodev,relatime shared:21 - hugetlbfs hugetlbfs rw,pagesize=2M
+31 41 0:8 / /sys/kernel/debug rw,nosuid,nodev,noexec,relatime shared:22 - debugfs debugfs rw
+32 68 0:27 / /run/credentials/systemd-journald.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:23 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,noswap
+102 41 0:41 / /sys/fs/fuse/connections rw,nosuid,nodev,noexec,relatime shared:24 - fusectl fusectl rw
+40 41 0:44 / /sys/kernel/config rw,nosuid,nodev,noexec,relatime shared:64 - configfs configfs rw
+46 68 0:45 / /run/wrappers rw,nodev,relatime shared:92 - tmpfs tmpfs rw,size=493476k,mode=755
+51 68 0:48 / /run/user/1000 rw,nosuid,nodev,relatime shared:195 - tmpfs tmpfs rw,size=98692k,nr_inodes=24673,mode=700,uid=1000,gid=100
+58 68 0:54 / /run/credentials/getty@tty1.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:250 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,noswap
 
 COREDUMP_CWD=/
 COREDUMP_ROOT=/
@@ -292,14 +292,14 @@ _CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/s
 _SYSTEMD_SLICE=system-systemd\x2dcoredump.slice
 COREDUMP_SIGNAL=6
 COREDUMP_SIGNAL_NAME=SIGABRT
-_SYSTEMD_CGROUP=/system.slice/system-systemd\x2dcoredump.slice/systemd-coredump@3-3-1468_1469-0.service
-_SYSTEMD_UNIT=systemd-coredump@3-3-1468_1469-0.service
-_SYSTEMD_INVOCATION_ID=1b888013d56246a39c13d5cba714e547
-COREDUMP_PID=1460
-COREDUMP_PIDFDID=1461
+_SYSTEMD_CGROUP=/system.slice/system-systemd\x2dcoredump.slice/systemd-coredump@3-4098-1470_1471-0.service
+_SYSTEMD_UNIT=systemd-coredump@3-4098-1470_1471-0.service
+_SYSTEMD_INVOCATION_ID=0bc56699e76f4a1785331a7a416a870e
+COREDUMP_PID=1462
+COREDUMP_PIDFDID=1463
 COREDUMP_UID=991
 COREDUMP_GID=989
-COREDUMP_TIMESTAMP=1796384067000000
+COREDUMP_TIMESTAMP=1796435117000000
 COREDUMP_EXE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
 COREDUMP_UNIT=xinux-case-rust-panic-abort.service
 COREDUMP_CMDLINE=/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
@@ -311,52 +311,52 @@ flags:	0100000
 mnt_id:	35
 ino:	4
 
-1:socket:[10690]
+1:socket:[10546]
 pos:	0
 flags:	02
 mnt_id:	10
-ino:	10690
+ino:	10546
 scm_fds: 0
 
-2:socket:[10690]
+2:socket:[10546]
 pos:	0
 flags:	02
 mnt_id:	10
-ino:	10690
+ino:	10546
 scm_fds: 0
 
 COREDUMP_PROC_STATUS
-ø      Name:	main
+¿      Name:	main
 Umask:	0022
 State:	S (sleeping)
-Tgid:	1460
+Tgid:	1462
 Ngid:	0
-Pid:	1460
+Pid:	1462
 PPid:	1
 TracerPid:	0
 Uid:	991	991	991	991
 Gid:	989	989	989	989
 FDSize:	512
 Groups:	989 
-NStgid:	1460
-NSpid:	1460
-NSpgid:	1460
-NSsid:	1460
+NStgid:	1462
+NSpid:	1462
+NSpgid:	1462
+NSsid:	1462
 Kthread:	0
 VmPeak:	    3216 kB
 VmSize:	    3216 kB
 VmLck:	       0 kB
 VmPin:	       0 kB
-VmHWM:	    1676 kB
-VmRSS:	    1676 kB
+VmHWM:	    1776 kB
+VmRSS:	    1776 kB
 RssAnon:	     116 kB
-RssFile:	    1560 kB
+RssFile:	    1660 kB
 RssShmem:	       0 kB
 VmData:	     236 kB
 VmStk:	     132 kB
 VmExe:	     272 kB
 VmLib:	    1860 kB
-VmPTE:	      48 kB
+VmPTE:	      44 kB
 VmSwap:	       0 kB
 HugetlbPages:	       0 kB
 CoreDumping:	1
@@ -384,165 +384,168 @@ Cpus_allowed_list:	0-1
 Mems_allowed:	00000000,00000001
 Mems_allowed_list:	0
 voluntary_ctxt_switches:	154
-nonvoluntary_ctxt_switches:	9
+nonvoluntary_ctxt_switches:	24
 x86_Thread_features:	
 x86_Thread_features_locked:	
 
 COREDUMP_PROC_MAPS
-      648cc11df000-648cc11e5000 r--p 00000000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
-648cc11e5000-648cc1229000 r-xp 00006000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
-648cc1229000-648cc123a000 r--p 0004a000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
-648cc123a000-648cc123d000 r--p 0005b000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
-648cc123d000-648cc123e000 rw-p 0005e000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
-648cf02c1000-648cf02e2000 rw-p 00000000 00:00 0                          [heap]
-7bec8eaa4000-7bec8eaa5000 ---p 00000000 00:00 0 
-7bec8eaa5000-7bec8eaa7000 rw-p 00000000 00:00 0 
-7bec8eaa7000-7bec8eaaa000 rw-p 00000000 00:00 0 
-7bec8eaaa000-7bec8ead2000 r--p 00000000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
-7bec8ead2000-7bec8ec53000 r-xp 00028000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
-7bec8ec53000-7bec8eca2000 r--p 001a9000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
-7bec8eca2000-7bec8eca6000 r--p 001f7000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
-7bec8eca6000-7bec8eca8000 rw-p 001fb000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
-7bec8eca8000-7bec8ecb5000 rw-p 00000000 00:00 0 
-7bec8ecb5000-7bec8ecb9000 r--p 00000000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
-7bec8ecb9000-7bec8ecdc000 r-xp 00004000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
-7bec8ecdc000-7bec8ece0000 r--p 00027000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
-7bec8ece0000-7bec8ece1000 r--p 0002b000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
-7bec8ece1000-7bec8ece2000 rw-p 0002c000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
-7bec8ece2000-7bec8ece4000 rw-p 00000000 00:00 0 
-7bec8ece4000-7bec8ece8000 r--p 00000000 00:00 0                          [vvar]
-7bec8ece8000-7bec8ecea000 r--p 00000000 00:00 0                          [vvar_vclock]
-7bec8ecea000-7bec8ecec000 r-xp 00000000 00:00 0                          [vdso]
-7bec8ecec000-7bec8eced000 r--p 00000000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
-7bec8eced000-7bec8ed18000 r-xp 00001000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
-7bec8ed18000-7bec8ed23000 r--p 0002c000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
-7bec8ed23000-7bec8ed25000 r--p 00037000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
-7bec8ed25000-7bec8ed26000 rw-p 00039000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
-7bec8ed26000-7bec8ed27000 rw-p 00000000 00:00 0 
-7fff9f4c7000-7fff9f4e8000 rw-p 00000000 00:00 0                          [stack]
+      61b489674000-61b48967a000 r--p 00000000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
+61b48967a000-61b4896be000 r-xp 00006000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
+61b4896be000-61b4896cf000 r--p 0004a000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
+61b4896cf000-61b4896d2000 r--p 0005b000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
+61b4896d2000-61b4896d3000 rw-p 0005e000 00:22 60630429                   /nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
+61b48bd9f000-61b48bdc0000 rw-p 00000000 00:00 0                          [heap]
+72862845a000-72862845b000 ---p 00000000 00:00 0 
+72862845b000-72862845d000 rw-p 00000000 00:00 0 
+72862845d000-728628460000 rw-p 00000000 00:00 0 
+728628460000-728628488000 r--p 00000000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+728628488000-728628609000 r-xp 00028000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+728628609000-728628658000 r--p 001a9000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+728628658000-72862865c000 r--p 001f7000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+72862865c000-72862865e000 rw-p 001fb000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+72862865e000-72862866b000 rw-p 00000000 00:00 0 
+72862866b000-72862866f000 r--p 00000000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
+72862866f000-728628692000 r-xp 00004000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
+728628692000-728628696000 r--p 00027000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
+728628696000-728628697000 r--p 0002b000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
+728628697000-728628698000 rw-p 0002c000 00:22 636837                     /nix/store/xyikkpwkyxx6syba3kfrr0h67ig5hwmn-gcc-15.2.0-libgcc/lib/libgcc_s.so.1
+728628698000-72862869a000 rw-p 00000000 00:00 0 
+72862869a000-72862869e000 r--p 00000000 00:00 0                          [vvar]
+72862869e000-7286286a0000 r--p 00000000 00:00 0                          [vvar_vclock]
+7286286a0000-7286286a2000 r-xp 00000000 00:00 0                          [vdso]
+7286286a2000-7286286a3000 r--p 00000000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7286286a3000-7286286ce000 r-xp 00001000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7286286ce000-7286286d9000 r--p 0002c000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7286286d9000-7286286db000 r--p 00037000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7286286db000-7286286dc000 rw-p 00039000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7286286dc000-7286286dd000 rw-p 00000000 00:00 0 
+7ffc2e4bb000-7ffc2e4dc000 rw-p 00000000 00:00 0                          [stack]
 ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]
 
 COREDUMP_PROC_CGROUP
 5       0::/system.slice/xinux-case-rust-panic-abort.service
 
 COREDUMP_PROC_AUXV
-p      !        †ŒéÏ{  3       0             ˇ˚ã                         d              @¡åd         8                             ¿ŒéÏ{                 	       `ç¡åd         ﬂ             ﬂ             ›             ›                            πuNüˇ                       °Nüˇ         …uNüˇ                                               
+p      !         j(Ür  3       0             ˇ˚ã                         d              @@gâ¥a         8                              j(Ür                 	       `›gâ¥a         ﬂ             ﬂ             ›             ›                            	∞M.¸                       °øM.¸         ∞M.¸                                               
 MESSAGE
-π      Process 1460 (main) of user 991 dumped core.
+π      Process 1462 (main) of user 991 dumped core.
 
 Module /k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main without build-id.
 Module /k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main
 Module libgcc_s.so.1 without build-id.
-Stack trace of thread 1460:
-#0  0x00007bec8eb49dcc __pthread_kill_implementation (libc.so.6 + 0x9fdcc)
-#1  0x00007bec8eaec65e raise (libc.so.6 + 0x4265e)
-#2  0x00007bec8ead3350 abort (libc.so.6 + 0x29350)
-#3  0x0000648cc11e862a n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x962a)
-#4  0x0000648cc11e85c9 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x95c9)
-#5  0x0000648cc11e58ea n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x68ea)
-#6  0x0000648cc11e8f9a n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9f9a)
-#7  0x0000648cc11e589e n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x689e)
-#8  0x0000648cc11fcb01 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x1db01)
-#9  0x0000648cc11faaec n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x1baec)
-#10 0x0000648cc11fa469 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x1b469)
-#11 0x0000648cc11e581b n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x681b)
-#12 0x0000648cc11e8e6a n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9e6a)
-#13 0x0000648cc11e8e91 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9e91)
-#14 0x00007bec8ead5338 __libc_start_main@@GLIBC_2.34 (libc.so.6 + 0x2b338)
-#15 0x0000648cc11e8d85 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9d85)
+Stack trace of thread 1462:
+#0  0x00007286284ffdcc __pthread_kill_implementation (libc.so.6 + 0x9fdcc)
+#1  0x00007286284a265e raise (libc.so.6 + 0x4265e)
+#2  0x0000728628489350 abort (libc.so.6 + 0x29350)
+#3  0x000061b48967d62a n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x962a)
+#4  0x000061b48967d5c9 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x95c9)
+#5  0x000061b48967a8ea n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x68ea)
+#6  0x000061b48967df9a n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9f9a)
+#7  0x000061b48967a89e n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x689e)
+#8  0x000061b489691b01 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x1db01)
+#9  0x000061b48968faec n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x1baec)
+#10 0x000061b48968f469 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x1b469)
+#11 0x000061b48967a81b n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x681b)
+#12 0x000061b48967de6a n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9e6a)
+#13 0x000061b48967de91 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9e91)
+#14 0x000072862848b338 __libc_start_main@@GLIBC_2.34 (libc.so.6 + 0x2b338)
+#15 0x000061b48967dd85 n/a (/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main + 0x9d85)
 ELF object binary architecture: AMD x86-64
 
-COREDUMP_FILENAME=/var/lib/systemd/coredump/core.main.991.20000000000000000000000000000001.1460.1796384067000000.zst
-_PID=1469
-_SOURCE_REALTIME_TIMESTAMP=1796384067495577
+COREDUMP_FILENAME=/var/lib/systemd/coredump/core.main.991.20000000000000000000000000000001.1462.1796435117000000.zst
+_PID=1471
+_SOURCE_REALTIME_TIMESTAMP=1796435117659321
 
-__CURSOR=s=30000000000000000000000000000001;i=3bc;b=20000000000000000000000000000001;m=187ae36;t=661cd42395850;x=a30f01a96456a9e5
-__REALTIME_TIMESTAMP=1796384067508304
-__MONOTONIC_TIMESTAMP=25669174
+__CURSOR=s=30000000000000000000000000000001;i=3bc;b=20000000000000000000000000000001;m=1914abe;t=661d9250d0fdf;x=bb63b19b83816327
+__REALTIME_TIMESTAMP=1796435117674463
+__MONOTONIC_TIMESTAMP=26299070
 __SEQNUM=956
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
+_MACHINE_ID=10000000000000000000000000000001
 _HOSTNAME=machine
-PRIORITY=4
-SYSLOG_FACILITY=3
-SYSLOG_IDENTIFIER=systemd
+_RUNTIME_SCOPE=system
 _UID=0
 _GID=0
-_TRANSPORT=journal
+SYSLOG_FACILITY=3
 TID=1
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
 _PID=1
 _COMM=systemd
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
 _CAP_EFFECTIVE=1ffffffffff
 _SYSTEMD_CGROUP=/init.scope
 _SYSTEMD_UNIT=init.scope
 _SYSTEMD_SLICE=-.slice
 CODE_FILE=src/core/unit.c
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
-_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+PRIORITY=4
 CODE_LINE=6254
 CODE_FUNC=unit_log_process_exit
 MESSAGE_ID=98e322203f7a4ed290d09fe03c09fe15
 EXIT_CODE=dumped
 COMMAND=ExecStart
 EXIT_STATUS=6
-INVOCATION_ID=8783f357237e4475acdbc01f1e7b2a0b
+INVOCATION_ID=99a55a1299b44ac1a4c5b7940ad6ecfb
 UNIT=xinux-case-rust-panic-abort.service
 MESSAGE=xinux-case-rust-panic-abort.service: Main process exited, code=dumped, status=6/ABRT
-_SOURCE_REALTIME_TIMESTAMP=1796384067496629
+_SOURCE_REALTIME_TIMESTAMP=1796435117663983
 
-__CURSOR=s=30000000000000000000000000000001;i=3bd;b=20000000000000000000000000000001;m=187c80d;t=661cd42397224;x=5368be926a9b9ac1
-__REALTIME_TIMESTAMP=1796384067514916
-__MONOTONIC_TIMESTAMP=25675789
+__CURSOR=s=30000000000000000000000000000001;i=3bd;b=20000000000000000000000000000001;m=19168df;t=661d9250d2dfa;x=eb08476c4903f42e
+__REALTIME_TIMESTAMP=1796435117682170
+__MONOTONIC_TIMESTAMP=26306783
 __SEQNUM=957
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
+_MACHINE_ID=10000000000000000000000000000001
 _HOSTNAME=machine
-PRIORITY=4
-SYSLOG_FACILITY=3
-SYSLOG_IDENTIFIER=systemd
+_RUNTIME_SCOPE=system
 _UID=0
 _GID=0
-_TRANSPORT=journal
+SYSLOG_FACILITY=3
 TID=1
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
 _PID=1
 _COMM=systemd
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
 _CAP_EFFECTIVE=1ffffffffff
 _SYSTEMD_CGROUP=/init.scope
 _SYSTEMD_UNIT=init.scope
 _SYSTEMD_SLICE=-.slice
 CODE_FILE=src/core/unit.c
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
-_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+PRIORITY=4
 CODE_LINE=6212
 CODE_FUNC=unit_log_failure
 MESSAGE_ID=d9b373ed55a64feb8242e02dbe79a49c
 UNIT_RESULT=core-dump
-INVOCATION_ID=8783f357237e4475acdbc01f1e7b2a0b
+INVOCATION_ID=99a55a1299b44ac1a4c5b7940ad6ecfb
 UNIT=xinux-case-rust-panic-abort.service
 MESSAGE=xinux-case-rust-panic-abort.service: Failed with result 'core-dump'.
-_SOURCE_REALTIME_TIMESTAMP=1796384067496691
+_SOURCE_REALTIME_TIMESTAMP=1796435117664078
 
-__CURSOR=s=30000000000000000000000000000001;i=3be;b=20000000000000000000000000000001;m=187c8bd;t=661cd423972d8;x=1fc658334314c50f
-__REALTIME_TIMESTAMP=1796384067515096
-__MONOTONIC_TIMESTAMP=25675965
+__CURSOR=s=30000000000000000000000000000001;i=3be;b=20000000000000000000000000000001;m=1916bd8;t=661d9250d30f5;x=1ee786672ce0e88c
+__REALTIME_TIMESTAMP=1796435117682933
+__MONOTONIC_TIMESTAMP=26307544
 __SEQNUM=958
 __SEQNUM_ID=30000000000000000000000000000001
 _BOOT_ID=20000000000000000000000000000001
-_HOSTNAME=machine
 PRIORITY=6
-SYSLOG_FACILITY=3
-SYSLOG_IDENTIFIER=systemd
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
 _UID=0
 _GID=0
-_TRANSPORT=journal
+SYSLOG_FACILITY=3
 TID=1
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
 _PID=1
 _COMM=systemd
 _EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
 _CAP_EFFECTIVE=1ffffffffff
 _SYSTEMD_CGROUP=/init.scope
 _SYSTEMD_UNIT=init.scope
@@ -551,11 +554,8 @@ CODE_FILE=src/core/unit.c
 CODE_LINE=6201
 CODE_FUNC=unit_log_success
 MESSAGE_ID=7ad2d189f7e94e70a38c781354912448
-_MACHINE_ID=10000000000000000000000000000001
-_RUNTIME_SCOPE=system
-_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
-INVOCATION_ID=1b888013d56246a39c13d5cba714e547
-UNIT=systemd-coredump@3-3-1468_1469-0.service
-MESSAGE=systemd-coredump@3-3-1468_1469-0.service: Deactivated successfully.
-_SOURCE_REALTIME_TIMESTAMP=1796384067497271
+INVOCATION_ID=0bc56699e76f4a1785331a7a416a870e
+UNIT=systemd-coredump@3-4098-1470_1471-0.service
+MESSAGE=systemd-coredump@3-4098-1470_1471-0.service: Deactivated successfully.
+_SOURCE_REALTIME_TIMESTAMP=1796435117665613
 
