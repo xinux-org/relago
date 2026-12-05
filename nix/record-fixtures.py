@@ -2,6 +2,7 @@ import shlex
 
 SD_MESSAGE_UNIT_OUT_OF_MEMORY = "fe6faa94e7774663a0da52717891d8ef"
 SD_MESSAGE_UNIT_OOMD_KILL = "d989611b15e44c9dbf31e3c81256e4ed"
+SD_MESSAGE_UNIT_SUCCESS = "7ad2d189f7e94e70a38c781354912448"
 
 FIXTURES = {
     "CRASH-1": {
@@ -141,16 +142,23 @@ record(
     journal_has(f"MESSAGE_ID={SD_MESSAGE_UNIT_OOMD_KILL}", grep=unit),
     state_is(unit, "failed", "inactive"),
 )
-unit = "xinux-java-outofmemory.service"
+# The crash project's Java module names the unit after the package, not
+# xinux-java-<package> like the other modules. The program catches its
+# OutOfMemoryError and exits 0, so wait for "Deactivated successfully". Not
+# via systemctl show: systemd unloads a unit that stopped cleanly, and a
+# reloaded unit reports inactive with every timestamp 0.
+unit = "outofmemory.service"
 record(
     "java-outofmemory",
     f"systemctl start {unit}",
-    state_is(unit, "inactive", "failed"),
+    journal_has(f"MESSAGE_ID={SD_MESSAGE_UNIT_SUCCESS} UNIT={unit}"),
 )
 
-# Units that start and finish cleanly.
-record("clean-system-unit", "systemd-run --wait --unit=fixture-clean true")
-record("clean-user-unit", "systemd-run --user -M crash-user@ --wait --unit=fixture-clean true")
+# Units that start and finish cleanly. The user manager's PATH has no
+# coreutils, so give the full path.
+TRUE = "/run/current-system/sw/bin/true"
+record("clean-system-unit", f"systemd-run --wait --unit=fixture-clean {TRUE}")
+record("clean-user-unit", f"systemd-run --user -M crash-user@ --wait --unit=fixture-clean {TRUE}")
 
 # Lay the recordings out per detector; one recording can serve several.
 for detector, groups in FIXTURES.items():
