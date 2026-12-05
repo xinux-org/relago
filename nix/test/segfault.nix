@@ -36,7 +36,7 @@ pkgs.testers.runNixOSTest {
     with subtest("segfault reaches the journal as a coredump"):
         machine.execute("systemd-run --wait -p LimitCORE=infinity ${segv}/bin/segv")
         machine.wait_until_succeeds(
-            "journalctl -o cat SYSLOG_IDENTIFIER=systemd-coredump COREDUMP_EXE=${segv}/bin/segv | grep -q .",
+            "journalctl -q -o cat SYSLOG_IDENTIFIER=systemd-coredump COREDUMP_EXE=${segv}/bin/segv | grep -q .",
             timeout=60,
         )
 
