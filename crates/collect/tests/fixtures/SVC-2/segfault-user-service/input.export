@@ -1,0 +1,1256 @@
+__CURSOR=s=30000000000000000000000000000001;i=3c7;b=20000000000000000000000000000001;m=1f57b60;t=661cd42a7257a;x=4066a0b4c563d940
+__REALTIME_TIMESTAMP=1796384074704250
+__MONOTONIC_TIMESTAMP=32865120
+__SEQNUM=967
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+MESSAGE=Started [systemd-run] systemd-stdio-bridge --user --quiet.
+JOB_ID=977
+INVOCATION_ID=3fbadfa24ab243e1b60bb65cb6014ddd
+UNIT=run-p1536-i1537.service
+_SOURCE_REALTIME_TIMESTAMP=1796384074704234
+
+__CURSOR=s=30000000000000000000000000000001;i=3c8;b=20000000000000000000000000000001;m=1f5d9d1;t=661cd42a783eb;x=14884a1aa61f48f4
+__REALTIME_TIMESTAMP=1796384074728427
+__MONOTONIC_TIMESTAMP=32889297
+__SEQNUM=968
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+_UID=0
+_GID=0
+_SYSTEMD_SLICE=system.slice
+_CAP_EFFECTIVE=1ffffffffff
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_TRANSPORT=syslog
+SYSLOG_FACILITY=10
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-executor
+SYSLOG_IDENTIFIER=(systemd-stdio-bridge)
+SYSLOG_TIMESTAMP=Dec  4 11:34:34 
+MESSAGE=pam_unix(login:session): session opened for user user1(uid=1000) by (uid=0)
+_PID=1537
+_COMM=(systemd-stdio)
+_CMDLINE="(systemd-stdio-bridge)"
+_SYSTEMD_CGROUP=/system.slice/run-p1536-i1537.service
+_SYSTEMD_UNIT=run-p1536-i1537.service
+_SYSTEMD_INVOCATION_ID=3fbadfa24ab243e1b60bb65cb6014ddd
+_SOURCE_REALTIME_TIMESTAMP=1796384074728415
+
+__CURSOR=s=30000000000000000000000000000001;i=3c9;b=20000000000000000000000000000001;m=1f64fe1;t=661cd42a7f9fb;x=410fafdc1faff3ea
+__REALTIME_TIMESTAMP=1796384074758651
+__MONOTONIC_TIMESTAMP=32919521
+__SEQNUM=969
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+MESSAGE=Started Session 2 of User user1.
+JOB_ID=1044
+INVOCATION_ID=f2a4c41341f2433e89ac957b140d23a6
+UNIT=session-2.scope
+_SOURCE_REALTIME_TIMESTAMP=1796384074758374
+
+__CURSOR=s=30000000000000000000000000000001;i=3ca;b=20000000000000000000000000000001;m=1f68049;t=661cd42a82a5d;x=b391844954b41b4b
+__REALTIME_TIMESTAMP=1796384074771037
+__MONOTONIC_TIMESTAMP=32931913
+__SEQNUM=970
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+TID=1100
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
+_PID=1100
+_UID=1000
+_GID=100
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd --user
+_CAP_EFFECTIVE=800000000
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/init.scope
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_USER_UNIT=init.scope
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+MESSAGE=Created slice User Core Session Slice.
+JOB_ID=18
+USER_INVOCATION_ID=6420da3b5fcc40f6ac39c557046c1a5e
+USER_UNIT=session.slice
+_SOURCE_REALTIME_TIMESTAMP=1796384074770196
+
+__CURSOR=s=30000000000000000000000000000001;i=3cb;b=20000000000000000000000000000001;m=1f68f41;t=661cd42a8395b;x=5b5c10091fb0028d
+__REALTIME_TIMESTAMP=1796384074774875
+__MONOTONIC_TIMESTAMP=32935745
+__SEQNUM=971
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+TID=1100
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
+_PID=1100
+_UID=1000
+_GID=100
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd --user
+_CAP_EFFECTIVE=800000000
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/init.scope
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_USER_UNIT=init.scope
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+CODE_FILE=src/core/job.c
+JOB_TYPE=start
+CODE_LINE=622
+CODE_FUNC=job_emit_start_message
+MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5
+MESSAGE=Starting D-Bus User Message Bus...
+JOB_ID=13
+USER_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+USER_UNIT=dbus-broker.service
+_SOURCE_REALTIME_TIMESTAMP=1796384074773052
+
+__CURSOR=s=30000000000000000000000000000001;i=3cc;b=20000000000000000000000000000001;m=1f6defe;t=661cd42a88918;x=422ec1a7977a782b
+__REALTIME_TIMESTAMP=1796384074795288
+__MONOTONIC_TIMESTAMP=32956158
+__SEQNUM=972
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+SYSLOG_FACILITY=3
+_TRANSPORT=journal
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+PRIORITY=3
+SYSLOG_IDENTIFIER=dbus-broker-launch
+ERRNO=0
+CODE_FILE=../src/launch/launcher.c
+CODE_LINE=740
+CODE_FUNC=launcher_load_service_file
+DBUS_BROKER_LOG_DROPPED=0
+MESSAGE_ID=24dc708d9e6a4226a3efe2033bb744de
+DBUS_BROKER_LAUNCH_SERVICE_PATH=/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.import1.service
+DBUS_BROKER_LAUNCH_SERVICE_NAME=org.freedesktop.import1
+MESSAGE=Ignoring duplicate name 'org.freedesktop.import1' in service file '/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.import1.service'
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+_SOURCE_REALTIME_TIMESTAMP=1796384074795266
+
+__CURSOR=s=30000000000000000000000000000001;i=3cd;b=20000000000000000000000000000001;m=1f6e6d9;t=661cd42a890f3;x=2fa284e163a6f2b5
+__REALTIME_TIMESTAMP=1796384074797299
+__MONOTONIC_TIMESTAMP=32958169
+__SEQNUM=973
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+SYSLOG_FACILITY=3
+_TRANSPORT=journal
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+PRIORITY=3
+SYSLOG_IDENTIFIER=dbus-broker-launch
+ERRNO=0
+CODE_FILE=../src/launch/launcher.c
+CODE_LINE=740
+CODE_FUNC=launcher_load_service_file
+DBUS_BROKER_LOG_DROPPED=0
+MESSAGE_ID=24dc708d9e6a4226a3efe2033bb744de
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+DBUS_BROKER_LAUNCH_SERVICE_PATH=/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.machine1.service
+DBUS_BROKER_LAUNCH_SERVICE_NAME=org.freedesktop.machine1
+MESSAGE=Ignoring duplicate name 'org.freedesktop.machine1' in service file '/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.machine1.service'
+_SOURCE_REALTIME_TIMESTAMP=1796384074795543
+
+__CURSOR=s=30000000000000000000000000000001;i=3ce;b=20000000000000000000000000000001;m=1f6ecce;t=661cd42a896e8;x=aaebd1e47bb2bacc
+__REALTIME_TIMESTAMP=1796384074798824
+__MONOTONIC_TIMESTAMP=32959694
+__SEQNUM=974
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+SYSLOG_IDENTIFIER=dbus-broker-launch
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+_TRANSPORT=stdout
+_STREAM_ID=eea1e5e3c5324176bbc110ff28d6e8f0
+MESSAGE=Policy to allow eavesdropping in /etc/dbus-1/session.conf +27: Eavesdropping is deprecated and ignored
+
+__CURSOR=s=30000000000000000000000000000001;i=3cf;b=20000000000000000000000000000001;m=1f6ecce;t=661cd42a896e8;x=3bc9ed62d39db036
+__REALTIME_TIMESTAMP=1796384074798824
+__MONOTONIC_TIMESTAMP=32959694
+__SEQNUM=975
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+SYSLOG_IDENTIFIER=dbus-broker-launch
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+_TRANSPORT=stdout
+_STREAM_ID=eea1e5e3c5324176bbc110ff28d6e8f0
+MESSAGE=Policy to allow eavesdropping in /etc/dbus-1/session.conf +29: Eavesdropping is deprecated and ignored
+
+__CURSOR=s=30000000000000000000000000000001;i=3d0;b=20000000000000000000000000000001;m=1f6f5be;t=661cd42a89fd8;x=951480549f81d923
+__REALTIME_TIMESTAMP=1796384074801112
+__MONOTONIC_TIMESTAMP=32961982
+__SEQNUM=976
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+SYSLOG_FACILITY=3
+_TRANSPORT=journal
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+PRIORITY=3
+SYSLOG_IDENTIFIER=dbus-broker-launch
+ERRNO=0
+CODE_FILE=../src/launch/launcher.c
+CODE_LINE=740
+CODE_FUNC=launcher_load_service_file
+DBUS_BROKER_LOG_DROPPED=0
+MESSAGE_ID=24dc708d9e6a4226a3efe2033bb744de
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+DBUS_BROKER_LAUNCH_SERVICE_PATH=/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.portable1.service
+DBUS_BROKER_LAUNCH_SERVICE_NAME=org.freedesktop.portable1
+MESSAGE=Ignoring duplicate name 'org.freedesktop.portable1' in service file '/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.portable1.service'
+_SOURCE_REALTIME_TIMESTAMP=1796384074795860
+
+__CURSOR=s=30000000000000000000000000000001;i=3d1;b=20000000000000000000000000000001;m=1f6fba7;t=661cd42a8a5c1;x=d7246ac1530bddab
+__REALTIME_TIMESTAMP=1796384074802625
+__MONOTONIC_TIMESTAMP=32963495
+__SEQNUM=977
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+SYSLOG_FACILITY=3
+_TRANSPORT=journal
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+PRIORITY=3
+SYSLOG_IDENTIFIER=dbus-broker-launch
+ERRNO=0
+CODE_FILE=../src/launch/launcher.c
+CODE_LINE=740
+CODE_FUNC=launcher_load_service_file
+DBUS_BROKER_LOG_DROPPED=0
+MESSAGE_ID=24dc708d9e6a4226a3efe2033bb744de
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+DBUS_BROKER_LAUNCH_SERVICE_PATH=/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.systemd1.service
+DBUS_BROKER_LAUNCH_SERVICE_NAME=org.freedesktop.systemd1
+MESSAGE=Ignoring duplicate name 'org.freedesktop.systemd1' in service file '/nix/store/1bj14lgd432zagvsrb4h16ga9522gx0a-system-path/share/dbus-1/services/org.freedesktop.systemd1.service'
+_SOURCE_REALTIME_TIMESTAMP=1796384074796244
+
+__CURSOR=s=30000000000000000000000000000001;i=3d2;b=20000000000000000000000000000001;m=1f701da;t=661cd42a8abf4;x=2dc6117f45ee5389
+__REALTIME_TIMESTAMP=1796384074804212
+__MONOTONIC_TIMESTAMP=32965082
+__SEQNUM=978
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+TID=1100
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
+_PID=1100
+_UID=1000
+_GID=100
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd --user
+_CAP_EFFECTIVE=800000000
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/init.scope
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_USER_UNIT=init.scope
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+JOB_ID=13
+USER_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+USER_UNIT=dbus-broker.service
+MESSAGE=Started D-Bus User Message Bus.
+_SOURCE_REALTIME_TIMESTAMP=1796384074796677
+
+__CURSOR=s=30000000000000000000000000000001;i=3d3;b=20000000000000000000000000000001;m=1f70455;t=661cd42a8ae6f;x=3f19c6a3b65d9b2f
+__REALTIME_TIMESTAMP=1796384074804847
+__MONOTONIC_TIMESTAMP=32965717
+__SEQNUM=979
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+_TRANSPORT=journal
+_UID=1000
+_GID=100
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_SLICE=user-1000.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+SYSLOG_IDENTIFIER=dbus-broker-launch
+ERRNO=0
+CODE_FILE=../src/launch/launcher.c
+DBUS_BROKER_LOG_DROPPED=0
+_PID=1540
+_COMM=dbus-broker-lau
+_EXE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch
+_CMDLINE=/nix/store/rd51sxsjhq76vmh22ryphcv7k9va8j8n-dbus-broker-37/bin/dbus-broker-launch --scope user
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service
+_SYSTEMD_USER_UNIT=dbus-broker.service
+_SYSTEMD_USER_SLICE=session.slice
+_SYSTEMD_INVOCATION_ID=a06c8d633b82414785cb359e59526382
+CODE_LINE=1465
+CODE_FUNC=launcher_run
+MESSAGE=Ready
+_SOURCE_REALTIME_TIMESTAMP=1796384074800112
+
+__CURSOR=s=30000000000000000000000000000001;i=3d4;b=20000000000000000000000000000001;m=1f70aec;t=661cd42a8b506;x=878f75d1dfd010d9
+__REALTIME_TIMESTAMP=1796384074806534
+__MONOTONIC_TIMESTAMP=32967404
+__SEQNUM=980
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+SYSLOG_FACILITY=3
+TID=1100
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
+_PID=1100
+_UID=1000
+_GID=100
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd --user
+_CAP_EFFECTIVE=800000000
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/init.scope
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_USER_UNIT=init.scope
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+MESSAGE=Started Crash fixture case segfault-user-service.
+JOB_ID=19
+USER_INVOCATION_ID=e93f366f533e45028f5a8437ae738785
+USER_UNIT=xinux-case-segfault-user-service.service
+_SOURCE_REALTIME_TIMESTAMP=1796384074806509
+
+__CURSOR=s=30000000000000000000000000000001;i=3d5;b=20000000000000000000000000000001;m=1f7275c;t=661cd42a8d176;x=736bdd331e4b842c
+__REALTIME_TIMESTAMP=1796384074813814
+__MONOTONIC_TIMESTAMP=32974684
+__SEQNUM=981
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+CODE_FILE=src/core/unit.c
+CODE_LINE=6201
+CODE_FUNC=unit_log_success
+MESSAGE_ID=7ad2d189f7e94e70a38c781354912448
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+INVOCATION_ID=3fbadfa24ab243e1b60bb65cb6014ddd
+UNIT=run-p1536-i1537.service
+MESSAGE=run-p1536-i1537.service: Deactivated successfully.
+_SOURCE_REALTIME_TIMESTAMP=1796384074813713
+
+__CURSOR=s=30000000000000000000000000000001;i=3d6;b=20000000000000000000000000000001;m=1f72b1c;t=661cd42a8d536;x=7afcccbded5f49e6
+__REALTIME_TIMESTAMP=1796384074814774
+__MONOTONIC_TIMESTAMP=32975644
+__SEQNUM=982
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+_UID=1000
+_GID=100
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+_TRANSPORT=syslog
+SYSLOG_FACILITY=10
+SYSLOG_IDENTIFIER=(sd-pam)
+SYSLOG_TIMESTAMP=Dec  4 11:34:34 
+MESSAGE=pam_unix(login:session): session closed for user user1
+_PID=1539
+_COMM=(sd-pam)
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-executor
+_CMDLINE="(sd-pam)"
+_AUDIT_SESSION=2
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/session-2.scope
+_SYSTEMD_SESSION=2
+_SYSTEMD_UNIT=session-2.scope
+_SYSTEMD_INVOCATION_ID=f2a4c41341f2433e89ac957b140d23a6
+_SOURCE_REALTIME_TIMESTAMP=1796384074813929
+
+__CURSOR=s=30000000000000000000000000000001;i=3d7;b=20000000000000000000000000000001;m=1f74c3c;t=661cd42a8f654;x=2462299b0474d232
+__REALTIME_TIMESTAMP=1796384074823252
+__MONOTONIC_TIMESTAMP=32984124
+__SEQNUM=983
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_TRANSPORT=kernel
+SYSLOG_FACILITY=0
+SYSLOG_IDENTIFIER=kernel
+_HOSTNAME=machine
+PRIORITY=6
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_SOURCE_BOOTTIME_TIMESTAMP=33065669
+_SOURCE_MONOTONIC_TIMESTAMP=33065669
+MESSAGE=main[1542]: segfault at 0 ip 000056795dcea139 sp 00007fff2cae3ca0 error 6 in main[1139,56795dcea000+1000] likely on CPU 1 (core 1, socket 0)
+
+__CURSOR=s=30000000000000000000000000000001;i=3d8;b=20000000000000000000000000000001;m=1f75077;t=661cd42a8fa91;x=623b5f13e182ceb4
+__REALTIME_TIMESTAMP=1796384074824337
+__MONOTONIC_TIMESTAMP=32985207
+__SEQNUM=984
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+CODE_FILE=src/core/unit.c
+CODE_LINE=6201
+CODE_FUNC=unit_log_success
+MESSAGE_ID=7ad2d189f7e94e70a38c781354912448
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+INVOCATION_ID=f2a4c41341f2433e89ac957b140d23a6
+UNIT=session-2.scope
+MESSAGE=session-2.scope: Deactivated successfully.
+_SOURCE_REALTIME_TIMESTAMP=1796384074823448
+
+__CURSOR=s=30000000000000000000000000000001;i=3d9;b=20000000000000000000000000000001;m=1f75183;t=661cd42a8fb9e;x=e06f0c80b0a1a284
+__REALTIME_TIMESTAMP=1796384074824606
+__MONOTONIC_TIMESTAMP=32985475
+__SEQNUM=985
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_TRANSPORT=kernel
+SYSLOG_FACILITY=0
+SYSLOG_IDENTIFIER=kernel
+_HOSTNAME=machine
+PRIORITY=6
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+MESSAGE=Code: 2e 00 00 01 5d c3 0f 1f 00 c3 0f 1f 80 00 00 00 00 f3 0f 1e fa e9 77 ff ff ff 55 48 89 e5 48 c7 45 f8 00 00 00 00 48 8b 45 f8 <c7> 00 0a 00 00 00 b8 00 00 00 00 5d c3 00 00 f3 0f 1e fa 48 83 ec
+_SOURCE_BOOTTIME_TIMESTAMP=33066669
+_SOURCE_MONOTONIC_TIMESTAMP=33066669
+
+__CURSOR=s=30000000000000000000000000000001;i=3da;b=20000000000000000000000000000001;m=1f75e08;t=661cd42a90821;x=eb721758395b844e
+__REALTIME_TIMESTAMP=1796384074827809
+__MONOTONIC_TIMESTAMP=32988680
+__SEQNUM=986
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+_UID=0
+_GID=0
+_TRANSPORT=journal
+_CAP_EFFECTIVE=1ffffffffff
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+CODE_FILE=src/coredump/coredump-kernel-helper.c
+CODE_LINE=49
+CODE_FUNC=coredump_kernel_helper
+SYSLOG_IDENTIFIER=systemd-coredump
+_COMM=systemd-coredum
+TID=1551
+MESSAGE=Process 1542 (main) of user 1000 terminated abnormally with signal 11/SEGV, processing...
+_PID=1551
+_SOURCE_REALTIME_TIMESTAMP=1796384074827415
+
+__CURSOR=s=30000000000000000000000000000001;i=3db;b=20000000000000000000000000000001;m=1f76bf6;t=661cd42a91610;x=837f06e079d79e4
+__REALTIME_TIMESTAMP=1796384074831376
+__MONOTONIC_TIMESTAMP=32992246
+__SEQNUM=987
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+MESSAGE=Started Process Core Dump (PID 1551/UID 0).
+JOB_ID=1115
+INVOCATION_ID=bef9e8f720f1407191d399f86b595632
+UNIT=systemd-coredump@5-4098-1551_1552-0.service
+_SOURCE_REALTIME_TIMESTAMP=1796384074831287
+
+__CURSOR=s=30000000000000000000000000000001;i=3dc;b=20000000000000000000000000000001;m=1f832b1;t=661cd42a9dccb;x=801207b68ff3c215
+__REALTIME_TIMESTAMP=1796384074882251
+__MONOTONIC_TIMESTAMP=33043121
+__SEQNUM=988
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_TRANSPORT=journal
+_UID=1000
+_GID=100
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+COREDUMP_BY_PIDFD=1
+COREDUMP_UID=1000
+COREDUMP_GID=100
+COREDUMP_SIGNAL=11
+COREDUMP_SIGNAL_NAME=SIGSEGV
+COREDUMP_RLIMIT=18446744073709551615
+COREDUMP_HOSTNAME=machine
+COREDUMP_DUMPABLE=1
+COREDUMP_COMM=main
+COREDUMP_PROC_LIMITS
++      Limit                     Soft Limit           Hard Limit           Units     
+Max cpu time              unlimited            unlimited            seconds   
+Max file size             unlimited            unlimited            bytes     
+Max data size             unlimited            unlimited            bytes     
+Max stack size            8388608              unlimited            bytes     
+Max core file size        unlimited            unlimited            bytes     
+Max resident set          unlimited            unlimited            bytes     
+Max processes             3719                 3719                 processes 
+Max open files            1024                 524288               files     
+Max locked memory         8388608              8388608              bytes     
+Max address space         unlimited            unlimited            bytes     
+Max file locks            unlimited            unlimited            locks     
+Max pending signals       3719                 3719                 signals   
+Max msgqueue size         819200               819200               bytes     
+Max nice priority         0                    0                    
+Max realtime priority     0                    0                    
+Max realtime timeout      unlimited            unlimited            us        
+
+COREDUMP_PROC_MOUNTINFO
+ì      34 1 253:0 / / rw,relatime shared:1 - ext4 /dev/vda rw
+65 34 0:30 / /nix/.rw-store rw,relatime shared:2 - tmpfs tmpfs rw,mode=755
+68 34 0:25 / /run rw,nosuid,nodev shared:3 - tmpfs tmpfs rw,size=246736k,nr_inodes=819200,mode=755
+74 34 0:31 / /nix/.ro-store rw,relatime shared:6 - 9p nix-store rw,cache=0xf,access=client,msize=16384,trans=virtio
+77 34 0:33 / /tmp/xchg rw,relatime shared:7 - 9p xchg rw,access=client,msize=16384,trans=virtio
+80 34 0:32 / /tmp/shared rw,relatime shared:8 - 9p shared rw,access=client,msize=16384,trans=virtio
+85 34 0:34 / /nix/store rw,relatime shared:9 - overlay overlay rw,lowerdir=/sysroot/nix/.ro-store,upperdir=/sysroot/nix/.rw-store/upper,workdir=/sysroot/nix/.rw-store/work,uuid=on
+35 34 0:6 / /dev rw,nosuid shared:11 - devtmpfs devtmpfs rw,size=49348k,nr_inodes=118951,mode=755
+36 35 0:37 / /dev/pts rw,nosuid,noexec,relatime shared:12 - devpts devpts rw,gid=3,mode=620,ptmxmode=666
+37 35 0:38 / /dev/shm rw,nosuid,nodev shared:13 - tmpfs tmpfs rw
+38 34 0:39 / /proc rw,nosuid,nodev,noexec,relatime shared:14 - proc proc rw
+39 68 0:40 / /run/keys rw,nosuid,nodev,relatime shared:5 - ramfs ramfs rw,mode=750
+41 34 0:22 / /sys rw,nosuid,nodev,noexec,relatime shared:15 - sysfs sysfs rw
+42 85 0:34 / /nix/store ro,nosuid,nodev,relatime shared:10 - overlay overlay rw,lowerdir=/sysroot/nix/.ro-store,upperdir=/sysroot/nix/.rw-store/upper,workdir=/sysroot/nix/.rw-store/work,uuid=on
+22 41 0:7 / /sys/kernel/security rw,nosuid,nodev,noexec,relatime shared:16 - securityfs securityfs rw
+23 41 0:21 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:17 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
+24 41 0:23 / /sys/fs/pstore rw,nosuid,nodev,noexec,relatime shared:18 - pstore none rw
+25 41 0:24 / /sys/fs/bpf rw,nosuid,nodev,noexec,relatime shared:19 - bpf bpf rw,mode=700
+27 68 0:26 / /run/credentials/systemd-journald.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:4 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,noswap
+29 41 0:8 / /sys/kernel/debug rw,nosuid,nodev,noexec,relatime shared:20 - debugfs debugfs rw
+30 35 0:27 / /dev/hugepages rw,nosuid,nodev,relatime shared:21 - hugetlbfs hugetlbfs rw,pagesize=2M
+31 41 0:13 / /sys/kernel/tracing rw,nosuid,nodev,noexec,relatime shared:22 - tracefs tracefs rw
+32 41 0:28 / /sys/fs/fuse/connections rw,nosuid,nodev,noexec,relatime shared:23 - fusectl fusectl rw
+33 35 0:20 / /dev/mqueue rw,nosuid,nodev,noexec,relatime shared:24 - mqueue mqueue rw
+45 41 0:44 / /sys/kernel/config rw,nosuid,nodev,noexec,relatime shared:64 - configfs configfs rw
+47 68 0:45 / /run/wrappers rw,nodev,relatime shared:92 - tmpfs tmpfs rw,mode=755
+52 68 0:48 / /run/user/1000 rw,nosuid,nodev,relatime shared:195 - tmpfs tmpfs rw,size=98692k,nr_inodes=24673,mode=700,uid=1000,gid=100
+59 68 0:54 / /run/credentials/getty@tty1.service rw,nosuid,nodev,noexec,relatime,nosymfollow shared:250 - tmpfs none ro,size=1024k,nr_inodes=1024,mode=700,noswap
+
+COREDUMP_ROOT=/
+PRIORITY=2
+MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1
+COREDUMP_PACKAGE_JSON={"elfType":"coredump","elfArchitecture":"AMD x86-64"}
+CODE_FILE=../src/coredump/coredump-submit.c
+CODE_LINE=793
+CODE_FUNC=coredump_submit
+SYSLOG_IDENTIFIER=systemd-coredump
+_COMM=systemd-coredum
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-coredump
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-coredump
+_CAP_EFFECTIVE=0
+_SYSTEMD_SLICE=system-systemd\x2dcoredump.slice
+COREDUMP_PID=1542
+COREDUMP_PIDFDID=1543
+COREDUMP_TIMESTAMP=1796384074000000
+COREDUMP_EXE=/nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+COREDUMP_UNIT=user@1000.service
+COREDUMP_USER_UNIT=xinux-case-segfault-user-service.service
+COREDUMP_OWNER_UID=1000
+COREDUMP_SLICE=user-1000.slice
+COREDUMP_CMDLINE=/nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+COREDUMP_CGROUP=/user.slice/user-1000.slice/user@1000.service/app.slice/xinux-case-segfault-user-service.service
+COREDUMP_OPEN_FDS
+º       0:/dev/null
+pos:	0
+flags:	0100000
+mnt_id:	35
+ino:	4
+
+1:socket:[11651]
+pos:	0
+flags:	02
+mnt_id:	10
+ino:	11651
+scm_fds: 0
+
+2:socket:[11651]
+pos:	0
+flags:	02
+mnt_id:	10
+ino:	11651
+scm_fds: 0
+
+COREDUMP_PROC_STATUS
+∆      Name:	main
+Umask:	0022
+State:	S (sleeping)
+Tgid:	1542
+Ngid:	0
+Pid:	1542
+PPid:	1100
+TracerPid:	0
+Uid:	1000	1000	1000	1000
+Gid:	100	100	100	100
+FDSize:	64
+Groups:	100 
+NStgid:	1542
+NSpid:	1542
+NSpgid:	1542
+NSsid:	1542
+Kthread:	0
+VmPeak:	    2536 kB
+VmSize:	    2536 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    1156 kB
+VmRSS:	    1156 kB
+RssAnon:	      96 kB
+RssFile:	    1060 kB
+RssShmem:	       0 kB
+VmData:	      92 kB
+VmStk:	     136 kB
+VmExe:	       4 kB
+VmLib:	    1720 kB
+VmPTE:	      40 kB
+VmSwap:	       0 kB
+HugetlbPages:	       0 kB
+CoreDumping:	1
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/3719
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000001000
+SigCgt:	0000000000000000
+CapInh:	0000000800000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	thread vulnerable
+SpeculationIndirectBranch:	conditional enabled
+Cpus_allowed:	3
+Cpus_allowed_list:	0-1
+Mems_allowed:	00000000,00000001
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	110
+nonvoluntary_ctxt_switches:	14
+x86_Thread_features:	
+x86_Thread_features_locked:	
+
+COREDUMP_PROC_MAPS
+I      56795dce9000-56795dcea000 r--p 00000000 00:22 60625291                   /nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+56795dcea000-56795dceb000 r-xp 00001000 00:22 60625291                   /nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+56795dceb000-56795dcec000 r--p 00002000 00:22 60625291                   /nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+56795dcec000-56795dced000 r--p 00002000 00:22 60625291                   /nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+56795dced000-56795dcee000 rw-p 00003000 00:22 60625291                   /nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main
+7e032b2a2000-7e032b2a5000 rw-p 00000000 00:00 0 
+7e032b2a5000-7e032b2cd000 r--p 00000000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+7e032b2cd000-7e032b44e000 r-xp 00028000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+7e032b44e000-7e032b49d000 r--p 001a9000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+7e032b49d000-7e032b4a1000 r--p 001f7000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+7e032b4a1000-7e032b4a3000 rw-p 001fb000 00:22 680409                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/libc.so.6
+7e032b4a3000-7e032b4b2000 rw-p 00000000 00:00 0 
+7e032b4b2000-7e032b4b6000 r--p 00000000 00:00 0                          [vvar]
+7e032b4b6000-7e032b4b8000 r--p 00000000 00:00 0                          [vvar_vclock]
+7e032b4b8000-7e032b4ba000 r-xp 00000000 00:00 0                          [vdso]
+7e032b4ba000-7e032b4bb000 r--p 00000000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7e032b4bb000-7e032b4e6000 r-xp 00001000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7e032b4e6000-7e032b4f1000 r--p 0002c000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7e032b4f1000-7e032b4f3000 r--p 00037000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7e032b4f3000-7e032b4f4000 rw-p 00039000 00:22 680397                     /nix/store/57iz36553175g3178pvxjij8z5rcsd4n-glibc-2.42-61/lib/ld-linux-x86-64.so.2
+7e032b4f4000-7e032b4f5000 rw-p 00000000 00:00 0 
+7fff2cac4000-7fff2cae6000 rw-p 00000000 00:00 0                          [stack]
+ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]
+
+COREDUMP_PROC_CGROUP
+d       0::/user.slice/user-1000.slice/user@1000.service/app.slice/xinux-case-segfault-user-service.service
+
+COREDUMP_PROC_AUXV
+p      !        ÄK+~  3       0             ˇ˚ã                         d              @êŒ]yV         8                             †K+~                 	       @†Œ]yV         Ë             Ë             d              d                             9@Æ,ˇ                       ú_Æ,ˇ         I@Æ,ˇ                                               
+COREDUMP_CWD=/home/user1
+MESSAGE
+`      Process 1542 (main) of user 1000 dumped core.
+
+Module /diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main without build-id.
+Stack trace of thread 1542:
+#0  0x000056795dcea139 n/a (/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main + 0x1139)
+#1  0x00007e032b2d0285 __libc_start_call_main (libc.so.6 + 0x2b285)
+#2  0x00007e032b2d0338 __libc_start_main@@GLIBC_2.34 (libc.so.6 + 0x2b338)
+#3  0x000056795dcea065 n/a (/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main + 0x1065)
+ELF object binary architecture: AMD x86-64
+
+COREDUMP_FILENAME=/var/lib/systemd/coredump/core.main.1000.20000000000000000000000000000001.1542.1796384074000000.zst
+_PID=1554
+_SYSTEMD_CGROUP=/system.slice/system-systemd\x2dcoredump.slice/systemd-coredump@5-4098-1551_1552-0.service
+_SYSTEMD_UNIT=systemd-coredump@5-4098-1551_1552-0.service
+_SYSTEMD_INVOCATION_ID=bef9e8f720f1407191d399f86b595632
+_SOURCE_REALTIME_TIMESTAMP=1796384074882232
+
+__CURSOR=s=30000000000000000000000000000001;i=3dd;b=20000000000000000000000000000001;m=1f84b6a;t=661cd42a9f581;x=7e4574293bee40ff
+__REALTIME_TIMESTAMP=1796384074888577
+__MONOTONIC_TIMESTAMP=33049450
+__SEQNUM=989
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+SYSLOG_FACILITY=3
+TID=1100
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
+_PID=1100
+_UID=1000
+_GID=100
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd --user
+_CAP_EFFECTIVE=800000000
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/init.scope
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_USER_UNIT=init.scope
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+USER_INVOCATION_ID=e93f366f533e45028f5a8437ae738785
+USER_UNIT=xinux-case-segfault-user-service.service
+PRIORITY=4
+CODE_FILE=src/core/unit.c
+CODE_LINE=6254
+CODE_FUNC=unit_log_process_exit
+MESSAGE_ID=98e322203f7a4ed290d09fe03c09fe15
+MESSAGE=xinux-case-segfault-user-service.service: Main process exited, code=dumped, status=11/SEGV
+EXIT_CODE=dumped
+EXIT_STATUS=11
+COMMAND=ExecStart
+_SOURCE_REALTIME_TIMESTAMP=1796384074883170
+
+__CURSOR=s=30000000000000000000000000000001;i=3de;b=20000000000000000000000000000001;m=1f85067;t=661cd42a9fa81;x=7389d4bcdf085f3e
+__REALTIME_TIMESTAMP=1796384074889857
+__MONOTONIC_TIMESTAMP=33050727
+__SEQNUM=990
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+SYSLOG_FACILITY=3
+TID=1100
+SYSLOG_IDENTIFIER=systemd
+_TRANSPORT=journal
+_PID=1100
+_UID=1000
+_GID=100
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CMDLINE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd --user
+_CAP_EFFECTIVE=800000000
+_AUDIT_SESSION=1
+_AUDIT_LOGINUID=1000
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/user@1000.service/init.scope
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_UNIT=user@1000.service
+_SYSTEMD_USER_UNIT=init.scope
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+USER_INVOCATION_ID=e93f366f533e45028f5a8437ae738785
+USER_UNIT=xinux-case-segfault-user-service.service
+PRIORITY=4
+CODE_FILE=src/core/unit.c
+CODE_LINE=6212
+CODE_FUNC=unit_log_failure
+MESSAGE_ID=d9b373ed55a64feb8242e02dbe79a49c
+MESSAGE=xinux-case-segfault-user-service.service: Failed with result 'core-dump'.
+UNIT_RESULT=core-dump
+_SOURCE_REALTIME_TIMESTAMP=1796384074883231
+
+__CURSOR=s=30000000000000000000000000000001;i=3df;b=20000000000000000000000000000001;m=1f85433;t=661cd42a9fe4d;x=131e83a78f8d1b2
+__REALTIME_TIMESTAMP=1796384074890829
+__MONOTONIC_TIMESTAMP=33051699
+__SEQNUM=991
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+CODE_FILE=src/core/unit.c
+CODE_LINE=6201
+CODE_FUNC=unit_log_success
+MESSAGE_ID=7ad2d189f7e94e70a38c781354912448
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+INVOCATION_ID=bef9e8f720f1407191d399f86b595632
+UNIT=systemd-coredump@5-4098-1551_1552-0.service
+MESSAGE=systemd-coredump@5-4098-1551_1552-0.service: Deactivated successfully.
+_SOURCE_REALTIME_TIMESTAMP=1796384074884534
+
+__CURSOR=s=30000000000000000000000000000001;i=3e0;b=20000000000000000000000000000001;m=2078b1c;t=661cd42b93535;x=812277825869f60f
+__REALTIME_TIMESTAMP=1796384075887925
+__MONOTONIC_TIMESTAMP=34048796
+__SEQNUM=992
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+MESSAGE=Started [systemd-run] systemd-stdio-bridge --user --quiet.
+JOB_ID=1124
+INVOCATION_ID=f04b5d448eb04383aa160c52eb59475f
+UNIT=run-p1573-i1574.service
+_SOURCE_REALTIME_TIMESTAMP=1796384075887673
+
+__CURSOR=s=30000000000000000000000000000001;i=3e1;b=20000000000000000000000000000001;m=207e9ec;t=661cd42b99406;x=5e3646dd8508be1
+__REALTIME_TIMESTAMP=1796384075912198
+__MONOTONIC_TIMESTAMP=34073068
+__SEQNUM=993
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+_UID=0
+_GID=0
+_SYSTEMD_SLICE=system.slice
+_CAP_EFFECTIVE=1ffffffffff
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_TRANSPORT=syslog
+SYSLOG_FACILITY=10
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-executor
+SYSLOG_IDENTIFIER=(systemd-stdio-bridge)
+MESSAGE=pam_unix(login:session): session opened for user user1(uid=1000) by (uid=0)
+_COMM=(systemd-stdio)
+_CMDLINE="(systemd-stdio-bridge)"
+SYSLOG_TIMESTAMP=Dec  4 11:34:35 
+_PID=1574
+_SYSTEMD_CGROUP=/system.slice/run-p1573-i1574.service
+_SYSTEMD_UNIT=run-p1573-i1574.service
+_SYSTEMD_INVOCATION_ID=f04b5d448eb04383aa160c52eb59475f
+_SOURCE_REALTIME_TIMESTAMP=1796384075912185
+
+__CURSOR=s=30000000000000000000000000000001;i=3e2;b=20000000000000000000000000000001;m=2086807;t=661cd42ba1221;x=f2d69ee9f59e0624
+__REALTIME_TIMESTAMP=1796384075944481
+__MONOTONIC_TIMESTAMP=34105351
+__SEQNUM=994
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+CODE_FILE=src/core/job.c
+CODE_LINE=815
+CODE_FUNC=job_emit_done_message
+JOB_TYPE=start
+JOB_RESULT=done
+MESSAGE_ID=39f53479d3a045ac8e11786248231fbf
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+MESSAGE=Started Session 3 of User user1.
+JOB_ID=1191
+INVOCATION_ID=0368d326357648b68a78a65e63af9a28
+UNIT=session-3.scope
+_SOURCE_REALTIME_TIMESTAMP=1796384075944260
+
+__CURSOR=s=30000000000000000000000000000001;i=3e3;b=20000000000000000000000000000001;m=208dd51;t=661cd42ba876b;x=911adfa3ccb12534
+__REALTIME_TIMESTAMP=1796384075974507
+__MONOTONIC_TIMESTAMP=34135377
+__SEQNUM=995
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+CODE_FILE=src/core/unit.c
+CODE_LINE=6201
+CODE_FUNC=unit_log_success
+MESSAGE_ID=7ad2d189f7e94e70a38c781354912448
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+INVOCATION_ID=f04b5d448eb04383aa160c52eb59475f
+UNIT=run-p1573-i1574.service
+MESSAGE=run-p1573-i1574.service: Deactivated successfully.
+_SOURCE_REALTIME_TIMESTAMP=1796384075974494
+
+__CURSOR=s=30000000000000000000000000000001;i=3e4;b=20000000000000000000000000000001;m=208df40;t=661cd42ba895a;x=cee342376bdeca7c
+__REALTIME_TIMESTAMP=1796384075975002
+__MONOTONIC_TIMESTAMP=34135872
+__SEQNUM=996
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+PRIORITY=6
+_UID=1000
+_GID=100
+_AUDIT_LOGINUID=1000
+_SYSTEMD_OWNER_UID=1000
+_SYSTEMD_SLICE=user-1000.slice
+_SYSTEMD_USER_SLICE=-.slice
+_MACHINE_ID=10000000000000000000000000000001
+_HOSTNAME=machine
+_RUNTIME_SCOPE=system
+_CAP_EFFECTIVE=0
+_TRANSPORT=syslog
+SYSLOG_FACILITY=10
+SYSLOG_IDENTIFIER=(sd-pam)
+MESSAGE=pam_unix(login:session): session closed for user user1
+_COMM=(sd-pam)
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd-executor
+_CMDLINE="(sd-pam)"
+SYSLOG_TIMESTAMP=Dec  4 11:34:35 
+_PID=1576
+_AUDIT_SESSION=3
+_SYSTEMD_CGROUP=/user.slice/user-1000.slice/session-3.scope
+_SYSTEMD_SESSION=3
+_SYSTEMD_UNIT=session-3.scope
+_SYSTEMD_INVOCATION_ID=0368d326357648b68a78a65e63af9a28
+_SOURCE_REALTIME_TIMESTAMP=1796384075974930
+
+__CURSOR=s=30000000000000000000000000000001;i=3e5;b=20000000000000000000000000000001;m=208f508;t=661cd42ba9f22;x=ba866bcd7b6b2f44
+__REALTIME_TIMESTAMP=1796384075980578
+__MONOTONIC_TIMESTAMP=34141448
+__SEQNUM=997
+__SEQNUM_ID=30000000000000000000000000000001
+_BOOT_ID=20000000000000000000000000000001
+_HOSTNAME=machine
+PRIORITY=6
+SYSLOG_FACILITY=3
+SYSLOG_IDENTIFIER=systemd
+_UID=0
+_GID=0
+_TRANSPORT=journal
+TID=1
+_PID=1
+_COMM=systemd
+_EXE=/nix/store/a8avqfxd649rfgfpqldja6v38ljb8fj5-systemd-260.1/lib/systemd/systemd
+_CAP_EFFECTIVE=1ffffffffff
+_SYSTEMD_CGROUP=/init.scope
+_SYSTEMD_UNIT=init.scope
+_SYSTEMD_SLICE=-.slice
+CODE_FILE=src/core/unit.c
+CODE_LINE=6201
+CODE_FUNC=unit_log_success
+MESSAGE_ID=7ad2d189f7e94e70a38c781354912448
+_MACHINE_ID=10000000000000000000000000000001
+_RUNTIME_SCOPE=system
+_CMDLINE=/run/current-system/systemd/lib/systemd/systemd --switched-root --system --deserialize=40
+INVOCATION_ID=0368d326357648b68a78a65e63af9a28
+UNIT=session-3.scope
+MESSAGE=session-3.scope: Deactivated successfully.
+_SOURCE_REALTIME_TIMESTAMP=1796384075980315
+
