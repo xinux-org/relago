@@ -6,7 +6,7 @@
 //
 // Format: <https://systemd.io/JOURNAL_EXPORT_FORMATS/>
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Field {
@@ -34,73 +34,83 @@ impl Entry {
 
 /// Parses a whole export stream.
 pub fn parse(input: &[u8]) -> Result<Vec<Entry>> {
-    let mut entries = Vec::new();
-    let mut current = Entry::default();
-    let mut rest = input;
-
-    while let Some((&first, tail)) = rest.split_first() {
-        if first == b'\n' {
-            // Empty line: end of entry.
-            if !current.fields.is_empty() {
-                entries.push(std::mem::take(&mut current));
-            }
-            rest = tail;
-            continue;
-        }
-
-        let end = rest
-            .iter()
-            .position(|&b| b == b'=' || b == b'\n')
-            .context("field name is not terminated")?;
-        let (name, after_name) = rest.split_at(end);
-        let name = std::str::from_utf8(name)
-            .context("field name is not UTF-8")?
-            .to_owned();
-        let (&separator, after_separator) = after_name
-            .split_first()
-            .context("field name is not terminated")?;
-
-        if separator == b'=' {
-            let len = after_separator
-                .iter()
-                .position(|&b| b == b'\n')
-                .with_context(|| format!("field {name} is not terminated"))?;
-            let (value, after_value) = after_separator.split_at(len);
-            current.fields.push(Field {
-                name,
-                value: value.to_vec(),
-                binary: false,
-            });
-            rest = after_value.get(1..).unwrap_or_default();
-        } else {
-            let (len_bytes, after_len) = after_separator
-                .split_first_chunk::<8>()
-                .with_context(|| format!("field {name}: missing binary length"))?;
-            let len = usize::try_from(u64::from_le_bytes(*len_bytes))
-                .with_context(|| format!("field {name}: length does not fit in memory"))?;
-            if after_len.len() <= len {
-                bail!("field {name}: binary value is truncated");
-            }
-            let (value, after_value) = after_len.split_at(len);
-            if after_value.first() != Some(&b'\n') {
-                bail!("field {name}: binary value is not followed by a newline");
-            }
-            current.fields.push(Field {
-                name,
-                value: value.to_vec(),
-                binary: true,
-            });
-            rest = after_value.get(1..).unwrap_or_default();
-        }
-    }
-
-    if !current.fields.is_empty() {
-        entries.push(current);
-    }
-    Ok(entries)
+    let mut lines = lines(input).collect::<Result<Vec<_>>>()?;
+    Ok(lines
+        .split_mut(Option::is_none)
+        .filter(|fields| !fields.is_empty())
+        .map(|fields| Entry {
+            fields: fields.iter_mut().filter_map(Option::take).collect(),
+        })
+        .collect())
 }
 
-/// Writes entries back in the export format.
+// The lines of `input`: a field, or `None` for the empty line that ends an
+// entry. Stops after the first error.
+fn lines(mut rest: &[u8]) -> impl Iterator<Item = Result<Option<Field>>> + '_ {
+    std::iter::from_fn(move || {
+        let line = match rest.split_first()? {
+            (b'\n', tail) => Ok((None, tail)),
+            _ => field(rest).map(|(field, tail)| (Some(field), tail)),
+        };
+        rest = line.as_ref().map_or(&[], |&(_, tail)| tail);
+        Some(line.map(|(field, _)| field))
+    })
+}
+
+// The field at the start of `input`, and the input after it.
+fn field(input: &[u8]) -> Result<(Field, &[u8])> {
+    let end = input
+        .iter()
+        .position(|&b| b == b'=' || b == b'\n')
+        .context("field name is not terminated")?;
+    let (name, rest) = input.split_at(end);
+    let name = std::str::from_utf8(name)
+        .context("field name is not UTF-8")?
+        .to_owned();
+    let (&separator, rest) = rest.split_first().context("field name is not terminated")?;
+    let binary = separator == b'\n';
+    let (value, rest) = if binary {
+        binary_value(rest)
+    } else {
+        text_value(rest)
+    }
+    .with_context(|| format!("field {name}"))?;
+    Ok((
+        Field {
+            name,
+            value: value.to_vec(),
+            binary,
+        },
+        rest,
+    ))
+}
+
+// `value\n`: the value, and the input after the newline.
+fn text_value(input: &[u8]) -> Result<(&[u8], &[u8])> {
+    let len = input
+        .iter()
+        .position(|&b| b == b'\n')
+        .context("value is not terminated")?;
+    let (value, rest) = input.split_at(len);
+    Ok((value, rest.get(1..).unwrap_or_default()))
+}
+
+// `<u64 LE length>value\n`: the value, and the input after the newline.
+fn binary_value(input: &[u8]) -> Result<(&[u8], &[u8])> {
+    let (len, rest) = input
+        .split_first_chunk::<8>()
+        .context("missing binary length")?;
+    let len = usize::try_from(u64::from_le_bytes(*len)).context("length does not fit in memory")?;
+    let (value, rest) = rest
+        .split_at_checked(len)
+        .context("binary value is truncated")?;
+    let rest = rest
+        .strip_prefix(b"\n")
+        .context("binary value is not followed by a newline")?;
+    Ok((value, rest))
+}
+
+// Writes entries back in the export format.
 #[must_use]
 pub fn write(entries: &[Entry]) -> Vec<u8> {
     entries
@@ -110,7 +120,7 @@ pub fn write(entries: &[Entry]) -> Vec<u8> {
         .concat()
 }
 
-/// One field as `NAME=value\n`, or `NAME\n<u64 LE length>value\n` if binary.
+// One field as `NAME=value\n`, or `NAME\n<u64 LE length>value\n` if binary.
 fn encode(field: &Field) -> Vec<u8> {
     let separator = if field.binary {
         [b"\n".as_slice(), &(field.value.len() as u64).to_le_bytes()].concat()
