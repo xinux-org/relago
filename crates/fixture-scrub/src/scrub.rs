@@ -106,7 +106,7 @@ pub struct Scrubber {
 impl Scrubber {
     #[must_use]
     pub fn new(options: Options) -> Self {
-        let mut scrubber = Self {
+        let scrubber = Self {
             keep_users: options.keep_users,
             drop: DROPPED_FIELDS
                 .iter()
@@ -115,27 +115,25 @@ impl Scrubber {
                 .collect(),
             ..Self::default()
         };
-        for user in &options.users {
+        options.users.iter().fold(scrubber, |mut scrubber, user| {
             scrubber.add(Kind::User, user);
-        }
-        scrubber
+            scrubber
+        })
     }
 
-    // Learns identifiers from entries. Call it for every input before
+    // Learns identifiers from entries. Pass the entries of every input before
     // [`Self::scrub`], so all files share one mapping.
-    pub fn learn(&mut self, entries: &[Entry]) {
-        let found = entries
-            .iter()
+    pub fn learn<'a>(&mut self, entries: impl IntoIterator<Item = &'a Entry>) {
+        entries
+            .into_iter()
             .flat_map(|entry| &entry.fields)
             .filter_map(|field| {
                 std::str::from_utf8(&field.value)
                     .ok()
                     .map(|value| (field.name.as_str(), value))
             })
-            .flat_map(|(name, value)| identifiers(name, value));
-        for (kind, original) in found {
-            self.add(kind, original);
-        }
+            .flat_map(|(name, value)| identifiers(name, value))
+            .for_each(|(kind, original)| self.add(kind, original));
     }
 
     // Removes dropped fields and replaces every learned identifier.
@@ -210,23 +208,21 @@ impl Scrubber {
             return;
         }
 
-        let n = self.counts.entry(kind).or_insert(0);
-        *n = n.saturating_add(1);
-        let fake = kind.fake(*n);
+        let n = *self
+            .counts
+            .entry(kind)
+            .and_modify(|n| *n = n.saturating_add(1))
+            .or_insert(1);
+        let fake = kind.fake(n);
 
         // 128-bit IDs also show up in UUID form, e.g. /proc/sys/kernel/random/boot_id.
-        if let (Some(original), Some(fake)) = (uuid_form(original), uuid_form(&fake)) {
-            self.ids.push(Identifier {
-                kind,
-                original,
-                fake,
-            });
-        }
-        self.ids.push(Identifier {
+        let uuid = uuid_form(original).zip(uuid_form(&fake));
+        let pairs = uuid.into_iter().chain([(original.to_owned(), fake)]);
+        self.ids.extend(pairs.map(|(original, fake)| Identifier {
             kind,
-            original: original.to_owned(),
+            original,
             fake,
-        });
+        }));
         self.ids
             .sort_by_key(|id| std::cmp::Reverse(id.original.len()));
     }
@@ -305,14 +301,11 @@ fn matches_at(
     word: fn(u8) -> bool,
 ) -> bool {
     let needle = needle.as_bytes();
-    let Some(candidate) = haystack.get(..needle.len()) else {
-        return false;
-    };
-    if !candidate.eq_ignore_ascii_case(needle) {
-        return false;
-    }
-    !bounded
-        || (!previous.is_some_and(word) && !haystack.get(needle.len()).copied().is_some_and(word))
+    let starts_with = haystack
+        .get(..needle.len())
+        .is_some_and(|candidate| candidate.eq_ignore_ascii_case(needle));
+    let next = haystack.get(needle.len()).copied();
+    starts_with && (!bounded || !(previous.is_some_and(word) || next.is_some_and(word)))
 }
 
 fn find(haystack: &[u8], needle: &str, bounded: bool, word: fn(u8) -> bool) -> bool {
@@ -330,17 +323,16 @@ fn is_hex_id(s: &str) -> bool {
 
 // `0123…` as `01234567-89ab-cdef-0123-456789abcdef`.
 fn uuid_form(id: &str) -> Option<String> {
-    if !is_hex_id(id) {
-        return None;
-    }
-    Some(format!(
-        "{}-{}-{}-{}-{}",
-        id.get(..8)?,
-        id.get(8..12)?,
-        id.get(12..16)?,
-        id.get(16..20)?,
-        id.get(20..)?
-    ))
+    Some(id).filter(|id| is_hex_id(id)).and_then(|id| {
+        Some(format!(
+            "{}-{}-{}-{}-{}",
+            id.get(..8)?,
+            id.get(8..12)?,
+            id.get(12..16)?,
+            id.get(16..20)?,
+            id.get(20..)?
+        ))
+    })
 }
 
 #[cfg(test)]
