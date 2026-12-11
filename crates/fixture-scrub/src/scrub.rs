@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use crate::export::{Entry, Field};
+use relago_journal::export::{Field, Record};
 
 // Hostnames that identify nobody; they are kept as they are.
 const GENERIC_HOSTNAMES: &[&str] = &["localhost", "nixos", "xinux", "machine"];
@@ -123,7 +123,7 @@ impl Scrubber {
 
     // Learns identifiers from entries. Pass the entries of every input before
     // [`Self::scrub`], so all files share one mapping.
-    pub fn learn<'a>(&mut self, entries: impl IntoIterator<Item = &'a Entry>) {
+    pub fn learn<'a>(&mut self, entries: impl IntoIterator<Item = &'a Record>) {
         entries
             .into_iter()
             .flat_map(|entry| &entry.fields)
@@ -138,10 +138,10 @@ impl Scrubber {
 
     // Removes dropped fields and replaces every learned identifier.
     #[must_use]
-    pub fn scrub(&self, entries: Vec<Entry>) -> Vec<Entry> {
+    pub fn scrub(&self, entries: Vec<Record>) -> Vec<Record> {
         entries
             .into_iter()
-            .map(|entry| Entry {
+            .map(|entry| Record {
                 fields: entry
                     .fields
                     .into_iter()
@@ -159,7 +159,7 @@ impl Scrubber {
     // [`Self::scrub`]: `-` and `_` count as word boundaries here, so a name
     // inside `toshmat_backup` is reported even though it was not replaced.
     #[must_use]
-    pub fn verify(&self, entries: &[Entry]) -> Vec<Leak> {
+    pub fn verify(&self, entries: &[Record]) -> Vec<Leak> {
         entries
             .iter()
             .enumerate()
@@ -338,9 +338,9 @@ fn uuid_form(id: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use anyhow::{Context, Result};
+    use relago_journal::export::parse;
 
     use super::*;
-    use crate::export::parse;
 
     const MACHINE: &str = "4f1c7b9e2d3a4c5b8e6f7a8b9c0d1e2f";
     const BOOT: &str = "a1b2c3d4e5f60718293a4b5c6d7e8f90";
@@ -367,7 +367,7 @@ mod tests {
         )
     }
 
-    fn scrubbed(input: &str, options: Options) -> Result<(Scrubber, Vec<Entry>)> {
+    fn scrubbed(input: &str, options: Options) -> Result<(Scrubber, Vec<Record>)> {
         let entries = parse(input.as_bytes())?;
         let mut scrubber = Scrubber::new(options);
         scrubber.learn(&entries);
@@ -375,7 +375,7 @@ mod tests {
         Ok((scrubber, out))
     }
 
-    fn field<'a>(entries: &'a [Entry], index: usize, name: &str) -> Result<&'a str> {
+    fn field<'a>(entries: &'a [Record], index: usize, name: &str) -> Result<&'a str> {
         entries
             .get(index)
             .and_then(|e| e.get(name))

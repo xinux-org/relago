@@ -8,20 +8,22 @@
 
 use anyhow::{Context, Result};
 
+use crate::Entry;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Field {
     pub name: String,
     pub value: Vec<u8>,
-    /// Written in the binary form; kept so output matches the input layout.
     pub binary: bool,
 }
 
+/// One entry exactly as exported.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Entry {
+pub struct Record {
     pub fields: Vec<Field>,
 }
 
-impl Entry {
+impl Record {
     /// The value of the first field with this name, if it is UTF-8.
     #[must_use]
     pub fn get(&self, name: &str) -> Option<&str> {
@@ -32,13 +34,31 @@ impl Entry {
     }
 }
 
+impl TryFrom<&Record> for Entry {
+    type Error = anyhow::Error;
+
+    fn try_from(record: &Record) -> Result<Self> {
+        Self::from_fields(
+            record
+                .fields
+                .iter()
+                .map(|field| (field.name.clone(), field.value.clone())),
+        )
+    }
+}
+
+/// Parses a whole export stream into entries, as a detector sees them.
+pub fn entries(input: &[u8]) -> Result<Vec<Entry>> {
+    parse(input)?.iter().map(Entry::try_from).collect()
+}
+
 /// Parses a whole export stream.
-pub fn parse(input: &[u8]) -> Result<Vec<Entry>> {
+pub fn parse(input: &[u8]) -> Result<Vec<Record>> {
     let mut lines = lines(input).collect::<Result<Vec<_>>>()?;
     Ok(lines
         .split_mut(Option::is_none)
         .filter(|fields| !fields.is_empty())
-        .map(|fields| Entry {
+        .map(|fields| Record {
             fields: fields.iter_mut().filter_map(Option::take).collect(),
         })
         .collect())
@@ -112,7 +132,7 @@ fn binary_value(input: &[u8]) -> Result<(&[u8], &[u8])> {
 
 // Writes entries back in the export format.
 #[must_use]
-pub fn write(entries: &[Entry]) -> Vec<u8> {
+pub fn write(entries: &[Record]) -> Vec<u8> {
     entries
         .iter()
         .flat_map(|entry| entry.fields.iter().map(encode).chain([b"\n".to_vec()]))

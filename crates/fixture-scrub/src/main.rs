@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{bail, ensure, Context, Result};
 use clap::Parser;
-use relago_fixture_scrub::export;
 use relago_fixture_scrub::scrub::{Options, Scrubber};
+use relago_journal::export;
 
 // Anonymous `journalctl -o export` fixtures.
 //

@@ -1,4 +1,5 @@
 [dependencies]
+relago-journal = {path = "../journal"}
 anyhow.workspace = true
 clap.workspace = true
 
