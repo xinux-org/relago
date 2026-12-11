@@ -1,0 +1,17 @@
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+
+[lints]
+workspace = true
+
+[package]
+name = "relago-fixture-scrub"
+description = "journalctl -o export fixtures"
+publish = false
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true

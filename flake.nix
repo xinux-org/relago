@@ -22,6 +22,13 @@
     };
 
     crane.url = "github:ipetkov/crane";
+
+    # Test programs for fixtures and VM tests
+    crash = {
+      url = "git+https://git.oss.uzinfocom.uz/xinux/crash";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
   };
 
   outputs =
@@ -159,7 +166,13 @@
             # PKG_CONFIG_PATH = "${pkgs.dbus.dev}/lib/pkgconfig";
           };
 
-          cargoArtifacts = craneLib.buildDepsOnly common;
+          # default-members is only crates/cli; checks cover every crate.
+          # Not used for the package, so dev-only binaries are not shipped.
+          workspace = {
+            cargoExtraArgs = "--locked --workspace";
+          };
+
+          cargoArtifacts = craneLib.buildDepsOnly (common // workspace);
         in
         {
           # Development environment
@@ -180,11 +193,18 @@
             relago-dev = self.packages.${system}.relago.overrideAttrs {
               dontCheck = true;
             };
+
+            # Unscrubbed journal fixtures; use `just record-fixtures`.
+            record-fixtures = import ./nix/record-fixtures.nix {
+              inherit pkgs lib;
+              inherit (inputs) crash;
+            };
           };
 
           checks = {
             relago-clippy = craneLib.cargoClippy (
               common
+              // workspace
               // {
                 inherit cargoArtifacts;
                 cargoClippyExtraArgs = "--all-targets -- --deny warnings";
@@ -193,6 +213,7 @@
 
             relago-doc = craneLib.cargoDoc (
               common
+              // workspace
               // {
                 inherit cargoArtifacts;
                 env.RUSTDOCFLAGS = "--deny warnings";
@@ -201,10 +222,13 @@
 
             relago-test = craneLib.cargoTest (
               common
+              // workspace
               // {
                 inherit cargoArtifacts;
               }
             );
+
+            segfault = import ./nix/test/segfault.nix { inherit self pkgs; };
           };
 
           treefmt = import ./treefmt.nix;

@@ -299,7 +299,7 @@ A flake check (`checks.<system>.sd-message-ids`) reads `${pkgs.systemd.dev}/incl
 | nouveau FIFO fault messages (`nvkm`) | HW-1 | `drivers/gpu/drm/nouveau/nvkm/engine/fifo/` |
 | `COREDUMP_*` fields (`COREDUMP_EXE`, `COREDUMP_OWNER_UID`, `COREDUMP_FILENAME`, …) | CRASH-1 | `systemd-coredump(8)` and `systemd.journal-fields(7)` |
 | `UNIT_RESULT` values, `UNIT`, `USER_UNIT`, `_SYSTEMD_INVOCATION_ID`, `_UID`, `_TRANSPORT` | SVC-1, SVC-2, §2 | `systemd.journal-fields(7)`; the catalog entry of `SD_MESSAGE_UNIT_FAILURE_RESULT` |
-| Kernel OOM lines (`oom-kill:constraint=…`, `Out of memory: Killed process …`) | MEM-2 | `mm/oom_kill.c` |
+| Kernel OOM lines (`oom-kill:constraint=…`, `Out of memory: Killed process …`, `Memory cgroup out of memory: Killed process …`) | MEM-2 | `mm/oom_kill.c` |
 | Oops, BUG and WARNING headers, `---[ end trace … ]---` | KERN-2 | `kernel/panic.c`, `lib/bug.c`, arch fault handlers |
 | `smartd` messages | DISK-3 | `smartd.cpp` in smartmontools |
 | NVMe controller messages | DISK-3 | `drivers/nvme/host/core.c` |
@@ -374,7 +374,7 @@ A flake check (`checks.<system>.sd-message-ids`) reads `${pkgs.systemd.dev}/incl
 
 - **Type:** Collector.
 - **Match:** `MESSAGE_ID=SD_MESSAGE_UNIT_OOMD_KILL`.
-- **Parse:** victim unit from `UNIT` / `USER_UNIT` (**not** `_PID`/`_COMM`, which describe systemd-oomd itself). Pressure/swap figures if present in fields.
+- **Parse:** victim unit from `UNIT` / `USER_UNIT` (**not** `_PID`/`_COMM`, which describe the service manager that sent the message, e.g. PID 1 for a system unit in `MEM-1/mem-oomd`, never the victim). Pressure/swap figures if present in fields.
 - **App identification:** GNOME/KDE launch apps into scopes named `app-<launcher>-<app-id>-<rand>.scope`. Extract `<app-id>` (e.g. `org.mozilla.firefox`) and show that name.
 - **Owner:** `User(uid)` for units under `user-<uid>.slice`, else `System`.
 - **dedup_key:** `boot_id:unit:timestamp`.
@@ -387,7 +387,7 @@ A flake check (`checks.<system>.sd-message-ids`) reads `${pkgs.systemd.dev}/incl
 
 - **Type:** Collector (two matches, merged via §3.4).
 - **Match 1:** `MESSAGE_ID=SD_MESSAGE_UNIT_OUT_OF_MEMORY` ("a process of this unit was killed by the OOM killer"), with the unit in `UNIT` / `USER_UNIT`.
-- **Match 2:** kernel message `oom-kill:constraint=<c>,…,task=<comm>,pid=<pid>,uid=<uid>` (a single-line summary, more stable than the multi-line dump). The `Out of memory: Killed process <pid> (<comm>) … anon-rss:<n>kB …` line supplies the RSS.
+- **Match 2:** kernel message `oom-kill:constraint=<c>,…,task=<comm>,pid=<pid>,uid=<uid>` (a single-line summary, more stable than the multi-line dump). The `Killed process <pid> (<comm>) … anon-rss:<n>kB …` line supplies the RSS. Its prefix depends on the constraint: `Out of memory:` for a system-wide OOM, `Memory cgroup out of memory:` for a kill inside a memory-limited cgroup (`CONSTRAINT_MEMCG`, recorded in `MEM-2/mem-kernel-oom`). Match `Killed process` after either prefix.
 - **Owner:** from `uid` in match 2, or from the unit's slice.
 - **dedup_key:** `boot_id:pid`.
 - **Fingerprint:** `MEM-2 || comm or app-id || constraint`.

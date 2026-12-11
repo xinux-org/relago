@@ -1,6 +1,5 @@
 NIX_SHELL_DIR := source_dir() + "/.nix-shell"
 
-
 set dotenv-filename := ".env"
 set dotenv-load
 set export
@@ -39,3 +38,15 @@ clean: db-stop
 db-stop:
   pkill postgres
 
+[doc('Record journal fixtures in a VM and scrub them into crates/collect/tests/fixtures')]
+record-fixtures:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  out=$(nix build --no-link --print-out-paths .#record-fixtures)
+  # Scrub outside the repository, all files in one run (one shared mapping),
+  # and copy only if nothing was left.
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  cp -r --no-preserve=mode "$out"/fixtures/. "$tmp"/
+  find "$tmp" -name input.export -print0 | xargs -0 cargo run --quiet -p relago-fixture-scrub -- --in-place
+  cp -r "$tmp"/. crates/collect/tests/fixtures/

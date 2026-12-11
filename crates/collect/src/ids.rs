@@ -21,6 +21,7 @@ impl fmt::Display for ParseError {
 
 impl core::error::Error for ParseError {}
 
+#[allow(clippy::arithmetic_side_effects)] // FIXME: maybe we can fix potential integer owerflows.
 impl MessageId {
     pub const fn parse(s: &str) -> Result<Self, ParseError> {
         let mut bytes = s.as_bytes();

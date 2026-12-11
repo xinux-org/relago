@@ -11,11 +11,13 @@ members = [
   "crates/report",
   "crates/utils",
   "crates/gui",
-  "crates/crash-event"
+  "crates/crash-event",
+  "crates/fixture-scrub"
 ]
 
 # Shared dependencies across crates
 [workspace.dependencies]
+clap = {version = "4.5.28", features = ["derive", "cargo", "string"]}
 serde = {version = "1", features = ["derive"]}
 serde_json = "1.0"
 thiserror = "1"
