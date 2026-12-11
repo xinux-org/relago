@@ -12,7 +12,8 @@ members = [
   "crates/utils",
   "crates/gui",
   "crates/crash-event",
-  "crates/fixture-scrub"
+  "crates/fixture-scrub",
+  "crates/journal"
 ]
 
 # Shared dependencies across crates
