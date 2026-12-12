@@ -118,7 +118,12 @@
             src = ./.;
             name = "source";
             filter =
-              path: type: (builtins.match ".*ftl$" path != null || craneLib.filterCargoSources path type);
+              path: type:
+              (
+                builtins.match ".*ftl$" path != null
+                || builtins.match ".*\\.export" path != null
+                || craneLib.filterCargoSources path type
+              );
           };
 
           common = {
