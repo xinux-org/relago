@@ -174,7 +174,7 @@
           # default-members is only crates/cli; checks cover every crate.
           # Not used for the package, so dev-only binaries are not shipped.
           workspace = {
-            cargoExtraArgs = "--locked --workspace";
+            cargoExtraArgs = "--locked --workspace --all-feautures";
           };
 
           cargoArtifacts = craneLib.buildDepsOnly (common // workspace);
