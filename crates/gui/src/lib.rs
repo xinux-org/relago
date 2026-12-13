@@ -3,11 +3,11 @@ pub mod window;
 
 use crate::locales::{detect_language, CACHE, LOCALES};
 use crate::window::App;
-use crate::window::Modal;
 
 use fluent_zero::{set_lang, t};
 use futures_util::StreamExt;
 use notify_rust::Notification;
+use relago_proto::Modal;
 use relm4::adw;
 use relm4::gtk::gio;
 use std::process::Command;

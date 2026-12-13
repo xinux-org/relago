@@ -173,7 +173,7 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             Ok(())
         }
         Some(("reporter", sub_matches)) => {
-            let modal = gui::window::Modal {
+            let modal = relago::Modal {
                 unit: sub_matches
                     .get_one::<String>("unit")
                     .cloned()

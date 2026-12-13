@@ -2,29 +2,12 @@ pub mod report;
 
 use std::fmt::Debug;
 
-use fluent_zero::t;
-use relm4::{adw::prelude::*, gtk::glib, main_application, prelude::*};
-use serde::{Deserialize, Serialize};
-use zbus::zvariant::Type;
-
 use ::report::upload::UploadError;
+use fluent_zero::t;
+use relago_proto::Modal;
+use relm4::{adw::prelude::*, gtk::glib, main_application, prelude::*};
 
 use crate::get_log_tail;
-
-#[derive(Clone, Debug, Serialize, Deserialize, Type, Default)]
-pub struct Modal {
-    pub unit: String,
-    pub exe: String,
-    pub message: String,
-}
-// impl Modal {
-//     fn file_name(&self) -> &str {
-//         self.exe.split("/").last().unwrap_or_default()
-//     }
-//     fn display_message(&self) -> String {
-//         format!("{} {}", self.file_name(), self.message)
-//     }
-// }
 
 #[derive(Debug)]
 pub struct App {

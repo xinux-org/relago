@@ -2,7 +2,7 @@
 use std::sync::Arc;
 
 use anyhow::Context;
-use gui::window::Modal;
+use relago_proto::Modal;
 use systemd::journal::{self, JournalSeek};
 use tokio::sync::Mutex;
 use zbus::interface;

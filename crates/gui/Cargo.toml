@@ -7,6 +7,7 @@ relm4-components = "0.11.0"
 relm4-icons = "0.11.0"
 report = {path = "../report"}
 utils = {path = "../utils"}
+relago-proto = {path = "../proto"}
 tokio = "1.50.0"
 notify-rust = "4.14.0"
 fluent-zero = "0.1.4"
