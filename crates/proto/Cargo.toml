@@ -1,0 +1,21 @@
+[dependencies]
+serde.workspace = true
+zbus.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+[package]
+name = "relago-proto"
+description = "Shared main types"
+publish = false
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
