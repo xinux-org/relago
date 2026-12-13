@@ -734,6 +734,7 @@ dependencies = [
  "futures-util",
  "gui",
  "pprof2",
+ "relago-proto",
  "relm4",
  "report",
  "struct_iterable",
@@ -768,27 +769,6 @@ name = "cmov"
 version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
-
-[[package]]
-name = "collect"
-version = "0.0.2"
-dependencies = [
- "anyhow",
- "dbus",
- "dbus-crossroads",
- "hex",
- "libsystemd-sys",
- "nom",
- "proc-macro2",
- "quote",
- "serde",
- "serde_json",
- "systemd",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "zbus",
-]
 
 [[package]]
 name = "colorchoice"
@@ -1111,6 +1091,7 @@ dependencies = [
  "nom",
  "proc-macro2",
  "quote",
+ "relago-proto",
  "serde",
  "serde_json",
  "systemd",
@@ -2204,6 +2185,7 @@ dependencies = [
  "fluent-zero-build",
  "futures-util",
  "notify-rust",
+ "relago-proto",
  "relm4",
  "relm4-components",
  "relm4-icons",
@@ -3874,6 +3856,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
+name = "relago-collect"
+version = "0.0.2"
+dependencies = [
+ "anyhow",
+ "relago-journal",
+ "relago-proto",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "relago-fixture-scrub"
 version = "0.0.2"
 dependencies = [
@@ -3888,6 +3881,16 @@ version = "0.0.2"
 dependencies = [
  "anyhow",
  "systemd",
+]
+
+[[package]]
+name = "relago-proto"
+version = "0.0.2"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "zbus",
 ]
 
 [[package]]
