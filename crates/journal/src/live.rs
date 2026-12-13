@@ -36,9 +36,7 @@ impl Journal {
         Ok(Self(journal))
     }
 
-    // Only shows entries with `field=value`. Matches on different fields
-    // must all hold; matches on the same field are alternatives. Install them
-    // before seeking.
+    // Only shows entries with `field=value`.
     pub fn add_match(&mut self, field: &str, value: &str) -> Result<&mut Self> {
         self.0
             .match_add(field, value)
