@@ -359,7 +359,7 @@ All thresholds live in `config.toml` under `[policy]` and are exposed as NixOS m
 ### 7.1 Layout
 
 ```
-/var/lib/relago/  dataDir or StateDirectory=relago, mode 0700, owner relago
+/var/lib/relago/data/  the store root (`data_dir`, docs/store-plan.md S6), mode 0700, owner relago
 ├── state.json     journal cursor, pending evaluations, boot ledger, detector state etc...
 ├── ignores.json  
 ├── consent.json   
@@ -378,12 +378,12 @@ All thresholds live in `config.toml` under `[policy]` and are exposed as NixOS m
 {
   "schema": 1,
   "journal_cursor": "…",
-  "pending_evals": [ … ],                 // e.g. SVC-1 recovery checks; closed as interrupted after a reboot (RFC 0002 §3.9)
   "boots": [                             // boot ledger, newest last, last 20 (RFC 0002 §3.9)
     { "boot_id": "…", "started_at": 1727700000000000, "kernel": "6.12.40",
       "system_hash": "b3…", "nixos_version": "25.11.20260901.abcdef0", "generation": 412 }
   ],
-  "detectors": {                         // private, versioned state per detector (ADR 0011, proposed)
+  "detectors": {                         // private, versioned state per detector (ADR 0011), including
+                                         // pending checks such as SVC-1's recovery timers
     "KERN-1": { "schema": 1, "state": { "seen_records": ["…"] } }
   },
   "machine_secret": "…"                  // key for private fingerprint parts; never sent (ADR 0013, proposed)
@@ -400,7 +400,8 @@ All thresholds live in `config.toml` under `[policy]` and are exposed as NixOS m
   "detector": "CRASH-1",
   "severity": "critical",
   "owner": { "type": "user", "uid": 1000 },   // or { "type": "system" } (ADR 0003)
-  "subject": { "type": "exe", "package": { "name": "firefox", "version": "131.0" }, "exe": "bin/firefox" },
+  "subject": { "type": "exe", "path": "/nix/store/…-firefox-131.0/bin/firefox",
+               "package": { "name": "firefox", "version": "131.0" } },   // full path locally; reports strip it
   "first_seen": 1727700000000000, "last_seen": 1727786400000000, "count": 14,
   "versions": ["130.0", "131.0"],
   "looping": false,
@@ -410,10 +411,10 @@ All thresholds live in `config.toml` under `[policy]` and are exposed as NixOS m
   "resolution": {                         // from the server, or null (§9.2)
     "status": "fix_available",            // fix_available | fixed_in_update | not_a_bug | needs_info
     "note": "…", "updated_at": 1727900000000000 },
-  "occurrences": [                        // ring buffer, newest last, max 20
+  "details": { "coredump": { … } },     // of the latest occurrence
+  "occurrences": [                        // ring buffer, newest last, max 20; only what differs per occurrence
     { "id": 14, "at": 1727786400000000, "boot_id": "…", "version": "131.0",
-      "dedup_key": "…", "cursors": ["…", "…"], "has_excerpt": true,
-      "event": { /* full ProblemEvent */ } }
+      "dedup_key": "…", "evidence": ["…", "…"], "severity_hint": "high", "has_excerpt": true }
   ],
   "sent": [                               // index of sent/ (ADR 0009)
     { "report_id": "7f1c…", "tier": "micro", "sent_at": 1727700060000000,
@@ -422,7 +423,8 @@ All thresholds live in `config.toml` under `[policy]` and are exposed as NixOS m
 }
 ```
 
-- `uid` is stored locally for routing (ADR 0003) but is never written into a report (ADR 0007 §2).
+- `uid` is stored locally for routing (ADR 0003) but is never written into a report (ADR 0007 §2). Likewise the executable's full store path: the report builder strips the store hash.
+- The field-by-field schema, write order and retention are in [`docs/store-plan.md`](../store-plan.md).
 - `resolved` is used by problems that can clear (e.g. DISK-2 low disk space). `shadow` marks problems from detectors in shadow mode (RFC 0002 §3.7, [ADR 0012](../adr/0012-shadow-mode-rollout.md)).
 
 ### 7.2 Rules
