@@ -21,6 +21,20 @@ pub trait Detector: Send {
     }
 }
 
+impl Detector for Box<dyn Detector> {
+    fn descriptor(&self) -> &Descriptor {
+        self.as_ref().descriptor()
+    }
+
+    fn on_input(&mut self, input: DetectorInput<'_>, ctx: &mut Ctx) -> Vec<DetectorOutput> {
+        self.as_mut().on_input(input, ctx)
+    }
+
+    fn on_tick(&mut self, now: Instant, ctx: &mut Ctx) -> Vec<DetectorOutput> {
+        self.as_mut().on_tick(now, ctx)
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum DetectorInput<'a> {
     // A journal entry matching one of the detector's match groups.
@@ -33,7 +47,7 @@ pub enum DetectorInput<'a> {
     Window(WindowChange),
 }
 
-// Everything a detector can do (ADR 0011 §1)
+// Everything a detector can do (ADR 0011 §1). A new variant needs a new ADR.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DetectorOutput {
@@ -65,8 +79,6 @@ pub struct RawEvent {
     pub severity_hint: Severity,
     // Identity of this occurrence; the store ignores repeats.
     pub dedup_key: String,
-    // Inputs to the fingerprint.
-    pub fp_parts: Vec<String>,
     pub details: Details,
     // Cursors of every journal entry used.
     pub evidence: Vec<String>,
@@ -105,6 +117,11 @@ pub struct ScheduleId(pub &'static str);
 // A suppression window (RFC 0002 §3.5), by name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct WindowId(pub &'static str);
+
+impl WindowId {
+    // From the start of `shutdown.target` to the end of the boot.
+    pub const SHUTDOWN: Self = Self("shutdown");
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WindowChange {

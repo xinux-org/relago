@@ -5,6 +5,7 @@ mod ctx;
 mod descriptor;
 mod detector;
 pub mod ids;
+mod event;
 
 #[cfg(feature = "live")]
 pub use ctx::LiveJournal;
@@ -14,3 +15,5 @@ pub use detector::{
     Detector, DetectorInput, DetectorOutput, EventRef, ProblemChange, RawEvent, ScheduleId,
     WindowChange, WindowId,
 };
+
+pub use event::{to_usec as event_usec, Event};
