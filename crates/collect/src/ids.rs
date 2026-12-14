@@ -1,6 +1,6 @@
 use core::{fmt, str::FromStr};
 
-/// A 128-bit journal `MESSAGE_ID`.
+// A 128-bit journal `MESSAGE_ID`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct MessageId(u128);
 
@@ -56,6 +56,13 @@ impl MessageId {
     #[must_use]
     pub fn journal_match(&self) -> String {
         format!("MESSAGE_ID={:032x}", self.0)
+    }
+}
+
+// the 32 lower-case hex digits the journal uses.
+impl fmt::Display for MessageId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:032x}", self.0)
     }
 }
 
