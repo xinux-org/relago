@@ -1,15 +1,20 @@
-//! Follow future journal log messages and print up to 100 of them.
+//! //! Runs the detectors (`relago_collect::detectors::ALL`) over the journal and
+//! forwards their events to the agent over D-Bus (RFC 0001 §11 Phase 1;
+//! P1-10). The D-Bus interface and `Modal` are the old ones, until the app
+//! replaces the agent.
 use std::sync::Arc;
 
-use anyhow::Context;
-use relago_proto::Modal;
-use systemd::journal::{self, JournalSeek};
-use tokio::sync::Mutex;
+use anyhow::{bail, Context};
+use relago_collect::fingerprint::fingerprint;
+use relago_collect::runner::live::{runner, LiveSource, Start};
+use relago_collect::runner::{current_boot_id, follow, Ticks};
+use relago_collect::summary::{legacy_modal, summary};
+use relago_collect::RawEvent;
+use relago_proto::{Modal, ProblemId, Severity};
+use tokio::sync::{mpsc, Mutex};
+use utils::config::CONFIG;
 use zbus::interface;
 use zbus::object_server::SignalEmitter;
-
-use crate::crash::{CoredumpCrash, Crash, OomCrash, ServiceFailureCrash};
-use crate::registry::PluginRegistry;
 
 pub struct CrashQueue {
     pub pending: Arc<Mutex<Vec<Modal>>>,
@@ -37,13 +42,23 @@ impl CrashQueue {
     }
 }
 
-#[derive(Debug)]
-enum ReportRes {
-    Done,
+// Runs the detectors on the journal from `start` on, calling `on_event`
+// for each event, until the journal fails. Blocking.
+pub fn detect(start: Start, on_event: impl FnMut(RawEvent)) -> anyhow::Result<()> {
+    let boot_id = current_boot_id()?;
+    let mut runner = runner(&boot_id);
+    let mut source = LiveSource::open(&runner, start, &boot_id)?;
+    println!(
+        "relago: following the journal with {}",
+        runner.ids().join(", ")
+    );
+    let ticks = match start {
+        Start::Tail => Ticks::Live,
+        Start::Boot => Ticks::WhenIdle,
+    };
+    follow(&mut source, &mut runner, ticks, on_event)
 }
 
-// FIXME: use send for journal
-#[allow(clippy::future_not_send)]
 pub async fn run() -> anyhow::Result<()> {
     let mut hangup = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::hangup())
         .context("installing the SIGHUP handler")?;
@@ -52,20 +67,6 @@ pub async fn run() -> anyhow::Result<()> {
             println!("SIGHUP received: the daemon has nothing to reload, ignoring");
         }
     });
-
-    let mut registry = PluginRegistry::new();
-    registry
-        .register(
-            CoredumpCrash::filters(),
-            CoredumpCrash::detect,
-            Crash::Coredump,
-        )
-        .register(
-            ServiceFailureCrash::filters(),
-            ServiceFailureCrash::detect,
-            Crash::ServiceFailure,
-        )
-        .register(OomCrash::filters(), OomCrash::detect, Crash::Oom);
 
     let shared_pending: Arc<Mutex<Vec<Modal>>> = Arc::new(Mutex::new(vec![]));
 
@@ -81,61 +82,56 @@ pub async fn run() -> anyhow::Result<()> {
 
     let emitter = SignalEmitter::new(&conn, "/org/relago/DaemonService")?;
 
-    // ── Open journal ──────────────────────────────────────────────────────────
+    let data_dir = CONFIG.get().data_dir.clone();
+    let auto_send = CONFIG.get().auto_send;
 
-    let mut journal = journal::OpenOptions::default()
-        .open()
-        .context("could not open journal")?;
 
-    // Seek to tail — only follow new entries from this point forward.
-    journal
-        .seek(JournalSeek::Tail)
-        .context("journal seek failed")?;
+    let (events, mut received) = mpsc::unbounded_channel();
+    std::thread::spawn(move || {
+        let result = detect(Start::Tail, |event| {
+            events.send(event).ok();
+        });
+        if let Err(error) = result {
+            eprintln!("relago: journal reader stopped: {error:#}");
+        }
+    });
 
-    journal.previous()?;
-
-    registry.install_filters(&mut journal)?;
+    let (sent, mut sent_results) = mpsc::unbounded_channel::<(String, anyhow::Result<()>)>();
+    let mut flush = tokio::time::interval(std::time::Duration::from_secs(1));
+    let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        .context("installing the SIGTERM handler")?;
 
     loop {
-        match journal.next() {
-            // 0 means "no new entries yet" — block until journald wakes us.
-            Ok(0) => {
-                journal
-                    .wait(None) // None = block indefinitely
-                    .context("journal wait failed")?;
+        tokio::select! {
+            event = received.recv() => {
+                let Some(event) = event else {
+                    bail!("the journal reader stopped");
+                };
+                let fingerprint = fingerprint(&event, &secret);
+                let id = ProblemId(fingerprint.clone());
+                let modal = legacy_modal(&event);
+                shared_pending.lock().await.push(modal.clone());
+                emitter.crash_detected(modal).await?;
+
+                // notify state and auto sending
             }
-
-            Ok(_) => match registry.run(&mut journal) {
-                Some(Crash::Coredump(ref r)) => {
-                    let modal_data = Modal {
-                        unit: r.unit.as_deref().unwrap_or("unknown").to_string(),
-                        exe: r.exe.clone(),
-                        message: "Process crashed with a coredump.".to_owned(),
-                    };
-
-                    emitter.crash_detected(modal_data).await?;
-
-                    println!("Crash queued for gnome agent.");
+            Some((fingerprint, result)) = sent_results.recv() => match result {
+                Ok(()) => {
+                    println!("relago: sent the micro report of {fingerprint}");
                 }
-
-                Some(Crash::ServiceFailure(r)) => {
-                    println!("Service failed: {r:?}");
-                }
-
-                Some(Crash::Oom(r)) => {
-                    println!("Out of memory: {r:?}");
-                }
-
-                None => {
-                    println!("entry passed filter but no plugin matched");
-                }
+                Err(error) => eprintln!("relago: could not send the micro report of {fingerprint}: {error:#}"),
             },
-
-            Err(e) => {
-                return Err(e.into());
+            _ = flush.tick() => {
+                    println!("relago can't write to store")
+            }
+            _ = terminate.recv() => {
+                println!("relago: stopped");
+                return Ok(());
             }
         }
     }
+}
 
-    // Ok(())
+fn now_usec() -> u64 {
+    relago_collect::event_usec(std::time::SystemTime::now())
 }

@@ -3,6 +3,9 @@ use clap::{arg, command, Arg, ArgAction, ArgMatches, Args, Command, FromArgMatch
 
 use daemon::journal;
 use gui::start_listener;
+use relago_collect::runner::live::Start;
+use relago_collect::summary::summary;
+use relago_proto::Subject;
 use report::setup_key;
 use std::process;
 use utils::config::{Config, ConfigLayer, CONFIG};
@@ -10,12 +13,6 @@ use utils::config::{Config, ConfigLayer, CONFIG};
 const CONFIG_FILE: &str = "/var/lib/relago/config.toml";
 
 pub fn run() -> anyhow::Result<()> {
-    let config =
-        Config::get_config(CONFIG_FILE).with_context(|| format!("loading {CONFIG_FILE}"))?;
-    CONFIG.set(move || config.clone());
-
-    let tmp_dir = CONFIG.get().tmp_dir.to_string_lossy().into_owned();
-
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::from_default_env()
@@ -33,7 +30,41 @@ pub fn run() -> anyhow::Result<()> {
                 .arg(Arg::new("exec").required(true).action(ArgAction::Append)),
         )
         .subcommand(Command::new("daemon").about("Run daemon").arg(arg!([NAME])))
+        .subcommand(
+            Command::new("detect")
+                .about("Run the detectors on the journal and print what they detect")
+                .long_about(
+                    "Runs every detector on new journal entries, as the daemon does, and prints \
+                     each problem found. Needs read access to the journal: root, or a member of \
+                     systemd-journal. Sends nothing.",
+                )
+                .arg(
+                    Arg::new("replay")
+                        .long("replay")
+                        .action(ArgAction::SetTrue)
+                        .help("Start from the beginning of the current boot"),
+                ),
+        )
         .subcommand(Command::new("gui").about("Run notification-report"))
+        .subcommand(Command::new("problems").about("List the problems the daemon has stored"))
+        .subcommand(
+            Command::new("send")
+                .about("Send the micro report of a stored problem to the server")
+                .long_about(
+                    "Builds the micro report of one stored",
+                )
+                .arg(
+                    Arg::new("problem").required(true).help(
+                        "The problem's fingerprint, or its start as `relago problems` shows it",
+                    ),
+                )
+                .arg(
+                    Arg::new("dry-run")
+                        .long("dry-run")
+                        .action(ArgAction::SetTrue)
+                        .help("Print the report only"),
+                ),
+        )
         .subcommand(
             Command::new("report")
                 .about("Report journal entries to JSON file")
@@ -98,6 +129,24 @@ pub fn run() -> anyhow::Result<()> {
         )
         .subcommand(Command::new("setup-key").about("Setup GPG keys"))
         .get_matches();
+
+    // `detect` is for anyone who can read the journal, so it needs neither
+    // the daemon's config nor access to it.
+    if let Some(("detect", sub_matches)) = matches.subcommand() {
+        let start = if sub_matches.get_flag("replay") {
+            Start::Boot
+        } else {
+            Start::Tail
+        };
+        return journal::detect(start, |event| println!("{}", summary(&event)))
+            .context("relago detect stopped");
+    }
+
+    let config =
+        Config::get_config(CONFIG_FILE).with_context(|| format!("loading {CONFIG_FILE}"))?;
+    CONFIG.set(move || config.clone());
+    let tmp_dir = CONFIG.get().tmp_dir.to_string_lossy().into_owned();
+
     handle_matches(&matches, tmp_dir)
 }
 
@@ -190,6 +239,15 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             gui::start_gui(modal);
             Ok(())
         }
+        Some(("problems", _)) => {
+            
+            println!("Show problems");
+            Ok(())
+        }
+        Some(("send", sub_matches)) => {
+            print!("not implemented");
+            Ok(())
+        }
         Some(("configure", sub_matches)) => {
             Config::save_config(CONFIG_FILE, ConfigLayer::from_arg_matches(sub_matches)?)?;
             Ok(())
@@ -220,4 +278,9 @@ fn cmd_exec(cmd: &str) -> anyhow::Result<()> {
     }
 
     Ok(())
+}
+
+/// A fingerprint as `relago problems` shows it: `fp_v1:` and 12 digits.
+fn short(fingerprint: &str) -> &str {
+    fingerprint.get(..18).unwrap_or(fingerprint)
 }
