@@ -28,6 +28,8 @@ pub struct Config {
     #[config(default = "/var/lib/relago/keys")]
     #[config(layer_attr(arg(long)))]
     pub keys: PathBuf,
+    #[config(default = false)]
+    pub auto_send: bool,
 }
 
 pub type ConfigLayer = <Config as confique::Config>::Layer;

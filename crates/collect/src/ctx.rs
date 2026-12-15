@@ -1,7 +1,8 @@
-// Everything a detector may read or keep: the clock, journal
+// Everything a detector may read or keep (ADR 0011 §2): the clock, journal
 // queries, filesystem roots, its config and its own state. Nothing else, so
 // every detector runs the same against a fake context in tests.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime};
 
@@ -11,12 +12,12 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::MatchGroup;
+use crate::{MatchGroup, WindowId};
 
 pub trait Clock: Send {
-    // Wall-clock time, for event timestamps.
+    /// Wall-clock time, for event timestamps.
     fn now(&self) -> SystemTime;
-    // Monotonic time, for timeouts.
+    /// Monotonic time, for timeouts.
     fn instant(&self) -> Instant;
 }
 
@@ -32,15 +33,16 @@ impl Clock for SystemClock {
     }
 }
 
-// Reads the journal on a detector's behalf, e.g. the previous boot's for
+/// Reads the journal on a detector's behalf, e.g. the previous boot's for
+/// PWR-1.
 pub trait JournalQuery: Send {
-    // Entries matching any of the groups, oldest first. A group with a
-    // `_BOOT_ID` match limits it to one boot.
+    /// Entries matching any of the groups, oldest first. A group with a
+    /// `_BOOT_ID` match limits it to one boot.
     fn query(&mut self, groups: &[MatchGroup]) -> Result<Vec<Entry>>;
 }
 
-// Where the detector finds the system's files; under a temporary directory in
-// tests.
+/// Where the detector finds the system's files; under a temporary directory in
+/// tests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Roots {
     pub sys: PathBuf,
@@ -50,7 +52,7 @@ pub struct Roots {
 }
 
 impl Roots {
-    // `sys`, `proc`, `run` and `nix/var` under `dir`.
+    /// `sys`, `proc`, `run` and `nix/var` under `dir`.
     #[must_use]
     pub fn under(dir: &Path) -> Self {
         Self {
@@ -75,6 +77,7 @@ pub struct Ctx {
     boot_id: String,
     config: Value,
     state: Value,
+    open_windows: HashSet<WindowId>,
 }
 
 impl Ctx {
@@ -92,6 +95,7 @@ impl Ctx {
             boot_id,
             config: Value::Null,
             state: Value::Null,
+            open_windows: HashSet::new(),
         }
     }
 
@@ -101,7 +105,7 @@ impl Ctx {
         self
     }
 
-    // The detector's section of `config.toml` (RFC 0002 §3.8).
+    /// The detector's section of `config.toml` (RFC 0002 §3.8).
     #[must_use]
     pub fn with_config(mut self, config: Value) -> Self {
         self.config = config;
@@ -118,7 +122,7 @@ impl Ctx {
         self.clock.instant()
     }
 
-    // The current boot's `_BOOT_ID`.
+    /// The current boot's `_BOOT_ID`.
     #[must_use]
     pub fn boot_id(&self) -> &str {
         &self.boot_id
@@ -129,33 +133,48 @@ impl Ctx {
         &self.roots
     }
 
+    /// Whether a suppression window (RFC 0002 §3.5) is open now.
+    #[must_use]
+    pub fn is_open(&self, window: WindowId) -> bool {
+        self.open_windows.contains(&window)
+    }
+
+    /// Opens or closes a window. Called by the daemon, not by detectors.
+    pub fn set_window(&mut self, window: WindowId, open: bool) {
+        if open {
+            self.open_windows.insert(window);
+        } else {
+            self.open_windows.remove(&window);
+        }
+    }
+
     pub fn journal(&mut self, groups: &[MatchGroup]) -> Result<Vec<Entry>> {
         self.journal.query(groups)
     }
 
-    // The detector's config, or its default when none is set.
+    /// The detector's config, or its default when none is set.
     pub fn config<T: DeserializeOwned + Default>(&self) -> Result<T> {
         from_value_or_default(&self.config).context("invalid detector config")
     }
 
-    // The detector's own state, or its default before the first save.
+    /// The detector's own state, or its default before the first save.
     pub fn state<T: DeserializeOwned + Default>(&self) -> Result<T> {
         from_value_or_default(&self.state).context("invalid detector state")
     }
 
-    // Replaces the detector's state. The daemon persists it after the call.
+    /// Replaces the detector's state. The daemon persists it after the call.
     pub fn set_state<T: Serialize>(&mut self, state: &T) -> Result<()> {
         self.state = serde_json::to_value(state).context("detector state does not serialise")?;
         Ok(())
     }
 
-    // The state as the daemon persists it.
+    /// The state as the daemon persists it.
     #[must_use]
     pub const fn saved_state(&self) -> &Value {
         &self.state
     }
 
-    // Restores state persisted by an earlier run.
+    /// Restores state persisted by an earlier run.
     pub fn restore_state(&mut self, state: Value) {
         self.state = state;
     }
@@ -169,7 +188,7 @@ fn from_value_or_default<T: DeserializeOwned + Default>(value: &Value) -> serde_
     }
 }
 
-// Queries against the systemd journal.
+/// Queries against the systemd journal.
 #[cfg(feature = "live")]
 pub struct LiveJournal;
 

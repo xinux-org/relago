@@ -57,6 +57,7 @@ pub fn detect(start: Start, on_event: impl FnMut(RawEvent)) -> anyhow::Result<()
         Start::Boot => Ticks::WhenIdle,
     };
     follow(&mut source, &mut runner, ticks, on_event)
+    
 }
 
 pub async fn run() -> anyhow::Result<()> {
@@ -107,7 +108,7 @@ pub async fn run() -> anyhow::Result<()> {
                 let Some(event) = event else {
                     bail!("the journal reader stopped");
                 };
-                let fingerprint = fingerprint(&event, &secret);
+                let fingerprint = fingerprint(&event, &[]);
                 let id = ProblemId(fingerprint.clone());
                 let modal = legacy_modal(&event);
                 shared_pending.lock().await.push(modal.clone());

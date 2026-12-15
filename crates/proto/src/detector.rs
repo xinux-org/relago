@@ -31,6 +31,11 @@ impl DetectorId {
     }
 
     #[must_use]
+    pub fn from_static(id: &'static str) -> Self {
+        Self(id.to_owned())
+    }
+
+    #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }
