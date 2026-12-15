@@ -17,9 +17,9 @@ dhat = "0.3.3"
 struct_iterable = "0.1.1"
 tokio = {version = "1.51.0", features = ["full"]}
 clap.workspace = true
-serde_json.workspace = true
 futures-util.workspace = true
 relm4.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

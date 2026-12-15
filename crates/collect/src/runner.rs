@@ -167,7 +167,6 @@ pub fn follow(
                     .context("could not wait for the journal")?;
                 last_tick = Instant::now();
                 let events = runner.tick();
-                print!("RAW_EVENT: {:?}", events);
                 if !more {
                     events.into_iter().for_each(&mut emit);
                     return Ok(());

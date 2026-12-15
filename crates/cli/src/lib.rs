@@ -50,9 +50,7 @@ pub fn run() -> anyhow::Result<()> {
         .subcommand(
             Command::new("send")
                 .about("Send the micro report of a stored problem to the server")
-                .long_about(
-                    "Builds the micro report of one stored",
-                )
+                .long_about("Builds the micro report of one stored")
                 .arg(
                     Arg::new("problem").required(true).help(
                         "The problem's fingerprint, or its start as `relago problems` shows it",
@@ -240,7 +238,6 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             Ok(())
         }
         Some(("problems", _)) => {
-            
             println!("Show problems");
             Ok(())
         }

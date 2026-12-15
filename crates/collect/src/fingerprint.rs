@@ -1,4 +1,4 @@
-// Problem fingerprints 
+// Problem fingerprints
 
 use hmac::{Hmac, Mac};
 use relago_proto::frames::normalise;
@@ -12,7 +12,7 @@ use crate::RawEvent;
 
 pub const VERSION: &str = "fp_v1";
 
-// How many top frames identify a crash 
+// How many top frames identify a crash
 const TOP_FRAMES: usize = 5;
 
 #[must_use]

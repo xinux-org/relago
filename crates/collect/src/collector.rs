@@ -41,7 +41,6 @@ impl<C: Collector> Collect<C> {
             .collect(entry, ctx)?
             .build(self.descriptor.id.clone())
     }
-
 }
 
 impl<C: Collector> Detector for Collect<C> {

@@ -1,4 +1,4 @@
-// MEM-2: the kernel's OOM killer killed a process 
+// MEM-2: the kernel's OOM killer killed a process
 
 use std::time::Instant;
 

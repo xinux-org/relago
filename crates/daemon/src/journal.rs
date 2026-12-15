@@ -57,7 +57,6 @@ pub fn detect(start: Start, on_event: impl FnMut(RawEvent)) -> anyhow::Result<()
         Start::Boot => Ticks::WhenIdle,
     };
     follow(&mut source, &mut runner, ticks, on_event)
-    
 }
 
 pub async fn run() -> anyhow::Result<()> {
@@ -85,7 +84,6 @@ pub async fn run() -> anyhow::Result<()> {
 
     let data_dir = CONFIG.get().data_dir.clone();
     let auto_send = CONFIG.get().auto_send;
-
 
     let (events, mut received) = mpsc::unbounded_channel();
     std::thread::spawn(move || {
