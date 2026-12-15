@@ -10,7 +10,8 @@ use report::setup_key;
 use std::process;
 use utils::config::{Config, ConfigLayer, CONFIG};
 
-const CONFIG_FILE: &str = "/home/lambdajon/workspace/xinux/relago/config.toml";
+// const CONFIG_FILE: &str = "/home/lambdajon/workspace/xinux/relago/config.toml";
+const CONFIG_FILE: &str = "/var/lib/relago/config.toml";
 
 pub fn run() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
