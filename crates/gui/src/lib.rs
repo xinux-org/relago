@@ -11,9 +11,9 @@ use relago_proto::Modal;
 use relm4::adw;
 use relm4::gtk::gio;
 use std::process::Command;
+use utils::bus::Bus;
 use zbus::proxy;
 use zbus::Connection;
-
 mod icon_names {
     #![allow(unused)]
     pub use shipped::*; // Include all shipped icons by default
