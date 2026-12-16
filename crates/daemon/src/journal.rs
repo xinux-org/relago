@@ -1,7 +1,7 @@
-//! Runs the detectors (`relago_collect::detectors::ALL`) over the journal and
-//! forwards their events to the agent over D-Bus (RFC 0001 §11 Phase 1;
-//! P1-10). The D-Bus interface and `Modal` are the old ones, until the app
-//! replaces the agent.
+// Runs the detectors (`relago_collect::detectors::ALL`) over the journal and
+// forwards their events to the agent over D-Bus (RFC 0001 §11 Phase 1;
+// P1-10). The D-Bus interface and `Modal` are the old ones, until the app
+// replaces the agent.
 use std::sync::Arc;
 
 use anyhow::{bail, Context};

@@ -26,8 +26,8 @@ pub enum Recorded {
     Duplicate,
 }
 
-/// The store, behind a trait so another backend (SQLite) would touch only
-/// this crate (ADR 0002). Changes are in memory until `flush`.
+// The store, behind a trait so another backend (`SQLite``) would touch only
+// this crate (ADR 0002). Changes are in memory until `flush`.
 pub trait ProblemStore {
     /// Records one occurrence of the problem `fingerprint`.
     fn record(&mut self, fingerprint: &str, event: &RawEvent) -> Recorded;

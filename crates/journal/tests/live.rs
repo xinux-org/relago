@@ -15,6 +15,7 @@ use relago_journal::{export, Entry};
 
 #[test]
 #[ignore = "needs a running journald"]
+#[allow(clippy::all)]
 fn live_journal_matches_export() -> Result<()> {
     let tag = format!(
         "{}-{}",
@@ -29,7 +30,7 @@ fn live_journal_matches_export() -> Result<()> {
     ]);
     ensure!(status >= 0, "sd_journal_send failed: {status}");
 
-    let live = first_entry(&tag, Seek::Head)?;
+    let live = first_entry(&tag, &Seek::Head)?;
 
     let output = Command::new("journalctl")
         .args(["--no-pager", "-o", "export", &format!("RELAGO_TEST={tag}")])
@@ -42,12 +43,12 @@ fn live_journal_matches_export() -> Result<()> {
     );
     assert_eq!(export::entries(&output.stdout)?, [live.clone()]);
 
-    assert_eq!(first_entry(&tag, Seek::Cursor(live.cursor.clone()))?, live);
+    assert_eq!(first_entry(&tag, &Seek::Cursor(live.cursor.clone()))?, live);
     assert_eq!(live.get("RELAGO_MULTILINE"), Some(&b"one\ntwo"[..]));
     Ok(())
 }
 
-fn first_entry(tag: &str, seek: Seek) -> Result<Entry> {
+fn first_entry(tag: &str, seek: &Seek) -> Result<Entry> {
     let deadline = Instant::now()
         .checked_add(Duration::from_secs(10))
         .context("deadline out of range")?;

@@ -16,6 +16,7 @@ use utils::config::{Config, ConfigLayer, CONFIG};
 /// The NixOS module passes `--config <data-dir>/config.toml`.
 const DEFAULT_CONFIG: &str = "/var/lib/relago/config.toml";
 
+#[allow(clippy::too_many_lines)]
 pub fn run() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -170,6 +171,7 @@ pub fn run() -> anyhow::Result<()> {
     handle_matches(&matches, tmp_dir)
 }
 
+#[allow(clippy::too_many_lines)]
 fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
     match matches.subcommand() {
         Some(("exec", sub_matches)) => {
