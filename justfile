@@ -1,52 +1,52 @@
-NIX_SHELL_DIR := source_dir() + "/.nix-shell"
+# Development config and data, inside the repository (both git-ignored).
+LOCAL_DATA_DIR := source_dir() + "/tmp"
+LOCAL_CONFIG := source_dir() + "/config.toml"
+# The daemon and the agent as yourself: session bus, local config (docs/poc.md).
+DEV_ENV := "RELAGO_DBUS=session RELAGO_CONFIG=" + LOCAL_CONFIG
 
 set dotenv-filename := ".env"
 set dotenv-load
 set export
 
-[doc('Start default server cli with default config')]
-start:
-  cargo run server run ./config.toml
+[doc('Run one of the binaries: relago or relago-fixture-scrub')]
+run bin *args:
+    cargo run --bin {{ bin }} -- {{ args }}
 
-[doc('Start specific package in the project')]
-run crate:
-  cargo run --bin {{crate}}
-
-[doc('Lint your rust codebase with clippy')]
+[doc('Lint every crate as CI does')]
 lint:
-  cargo clippy
+    cargo clippy --workspace --all-targets --all-features -- --deny warnings
 
 [doc('Format your codebase with rust formatter')]
 format:
-  cargo fmt
+    cargo fmt
 
-[working-directory('./crates/database')]
-[confirm("Are you sure you want to do migration?")]
-[doc('Perform migration with working database')]
-migrate:
-  diesel migration run
-
-[confirm("Are you sure you want to delete all data & records?!")]
-[doc('Clean up all mess created by development environment')]
-clean: db-stop
-  rm -rf .nix-shell
-  rm -rf .env
-  rm -rf target
-  rm -rf result
-
-[doc('Kill working postgres instance')]
-db-stop:
-  pkill postgres
+[confirm("Delete the build output and the development config, store and keys?")]
+[doc('Delete the build output and what daemon-dev created')]
+clean:
+    rm -rf target result .nix-shell {{ LOCAL_DATA_DIR }} {{ LOCAL_CONFIG }}
 
 [doc('Record journal fixtures in a VM and scrub them into crates/collect/tests/fixtures')]
 record-fixtures:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  out=$(nix build --no-link --print-out-paths .#record-fixtures)
-  # Scrub outside the repository, all files in one run (one shared mapping),
-  # and copy only if nothing was left.
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
-  cp -r --no-preserve=mode "$out"/fixtures/. "$tmp"/
-  find "$tmp" -name input.export -print0 | xargs -0 cargo run --quiet -p relago-fixture-scrub -- --in-place
-  cp -r "$tmp"/. crates/collect/tests/fixtures/
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(nix build --no-link --print-out-paths .#record-fixtures)
+    # Scrub outside the repository, all files in one run (one shared mapping),
+    # and copy only if nothing was left.
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    cp -r --no-preserve=mode "$out"/fixtures/. "$tmp"/
+    find "$tmp" -name input.export -print0 | xargs -0 cargo run --quiet -p relago-fixture-scrub -- --in-place
+    cp -r "$tmp"/. crates/collect/tests/fixtures/
+
+[doc('Run the daemon as yourself: session bus, config and store in the repository')]
+daemon-dev: dev-config
+    {{ DEV_ENV }} cargo run -- daemon
+
+[doc('Run the agent for daemon-dev, in another terminal')]
+gui-dev: dev-config
+    {{ DEV_ENV }} cargo run -- gui
+
+[private]
+dev-config:
+    mkdir -p {{ LOCAL_DATA_DIR }}
+    {{ DEV_ENV }} cargo run -q -- configure --data-dir {{ LOCAL_DATA_DIR }}/data --tmp-dir {{ LOCAL_DATA_DIR }}/tmp --keys {{ LOCAL_DATA_DIR }}/keys
