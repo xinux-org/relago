@@ -37,11 +37,14 @@ pub async fn start_listener() -> anyhow::Result<()> {
     let conn = Connection::system().await?;
     let proxy = DaemonServiceProxy::new(&conn).await?;
     let mut stream = proxy.receive_crash_detected().await?;
+
     println!("Agent is idling");
 
     while let Some(signal) = stream.next().await {
         match signal.args() {
             Ok(args) => {
+                println!("Signal received! args: {:?}", args);
+
                 let modal_data = args.modal;
                 println!("Signal received! Crash in unit: {}", modal_data.unit);
 
