@@ -1,0 +1,26 @@
+[dependencies]
+anyhow.workspace = true
+hex.workspace = true
+rand.workspace = true
+relago-collect = {path = "../collect"}
+relago-proto = {path = "../proto"}
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+relago-journal = {path = "../journal"}
+tempfile = "3"
+
+[lints]
+workspace = true
+
+[package]
+name = "relago-store"
+description = "The Relago problem store: problems and daemon state as JSON files"
+publish = false
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+license.workspace = true
+repository.workspace = true
+version.workspace = true
