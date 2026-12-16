@@ -84,15 +84,17 @@ fn reporter(modal: &Modal) {
     match reporter_spawn {
         Ok(mut child) => {
             tokio::spawn(async move {
-
                 match child.wait().await {
                     Ok(status) if !status.success() => {
-                        eprintln!("Reporter GUI exited with {status}")
+                        eprintln!("Reporter GUI exited with {status}");
                     }
                     Ok(_) => {}
                     Err(e) => eprintln!("Failed to wait on reporter GUI: {e}"),
                 }
             });
+        }
+        Err(_) => {
+            eprintln!("Something failed on gui");
         }
     }
 }
