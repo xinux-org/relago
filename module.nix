@@ -35,7 +35,7 @@ let
     (pkgs.writeTextDir "share/dbus-1/system-services/org.relago.DaemonService.service" ''
       [D-BUS Service]
       Name=org.relago.DaemonService
-      Exec=${fpkg}/bin/relago daemon
+      Exec=${fpkg}/bin/relago --config ${cfg.data-dir}/config.toml daemon
       User=relago
     '')
   ];
@@ -50,6 +50,7 @@ let
     data_dir = cfg.data-dir;
     nix_config = cfg.nix-config;
     server = cfg.server;
+    auto_send = cfg.auto-send;
   };
 
   # Systemd services
@@ -118,7 +119,7 @@ let
 
     systemd.user.services."${manifest.name}-gui" = {
       description = "Relago GNOME UI Agent";
-      wantedBy = [ "default.target" ];
+      wantedBy = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
       after = [
         "graphical-session.target"
@@ -131,7 +132,7 @@ let
         # Type = "dbus";
         # BusName = "org.relago.ReportService";
         Type = "simple";
-        ExecStart = "${lib.getBin fpkg}/bin/relago gui";
+        ExecStart = "${lib.getBin fpkg}/bin/relago --config ${cfg.data-dir}/config.toml gui";
         Restart = "on-failure";
         RestartSec = 5;
         TimeoutStartSec = 30;
@@ -190,7 +191,7 @@ let
         Group = cfg.group;
         Restart = "on-failure";
         RestartSec = "5s";
-        ExecStart = "${lib.getBin fpkg}/bin/relago daemon";
+        ExecStart = "${lib.getBin fpkg}/bin/relago --config ${cfg.data-dir}/config.toml daemon";
         ReadWritePaths = [
           cfg.data-dir
           cfg.tmp-dir
@@ -260,6 +261,16 @@ in
         default = "https://relago.support.xinux.uz";
         example = "https://relago.support.xinux.uz";
         description = "Relago-daemon server";
+      };
+
+      auto-send = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Send the micro report of every new problem of severity High or
+          Critical to the server without asking (ADR 0004: off unless the
+          machine's owner turns it on). `relago send` sends one by hand.
+        '';
       };
 
       user = mkOption {

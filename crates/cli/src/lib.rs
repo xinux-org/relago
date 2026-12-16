@@ -145,6 +145,14 @@ pub fn run() -> anyhow::Result<()> {
     let config_file = matches
         .get_one::<String>("config")
         .map_or(DEFAULT_CONFIG, String::as_str);
+    
+    // Processes started from here (the agent starts `relago reporter`) use
+    // the same config. Set while the process still has one thread.
+    std::env::set_var("RELAGO_CONFIG", config_file);
+
+    if let Some(("gui", _)) = matches.subcommand() {
+        return run_agent();
+    }
 
     // `detect` is for anyone who can read the journal, so it needs neither
     // the daemon's config nor access to it.
@@ -224,25 +232,25 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
                 .block_on(journal::run())
                 .context("relago daemon stopped")
         }
-        Some(("gui", _sub_matches)) => {
-            let runtime = tokio::runtime::Runtime::new()?;
-            runtime.block_on(async {
-                println!("GUI Agent started. Listening for crash signals...");
+        // Some(("gui", _sub_matches)) => {
+        //     let runtime = tokio::runtime::Runtime::new()?;
+        //     runtime.block_on(async {
+        //         println!("GUI Agent started. Listening for crash signals...");
 
-                match start_listener().await {
-                    Ok(_conn) => {
-                        // CRITICAL: This keeps the block_on from returning.
-                        // Without this, the program would exit immediately.
-                        std::future::pending::<()>().await;
-                    }
-                    Err(why) => {
-                        eprintln!("Failed to start D-Bus listener: {why:?}");
-                        std::process::exit(1);
-                    }
-                }
-            });
-            Ok(())
-        }
+        //         match start_listener().await {
+        //             Ok(_conn) => {
+        //                 // CRITICAL: This keeps the block_on from returning.
+        //                 // Without this, the program would exit immediately.
+        //                 std::future::pending::<()>().await;
+        //             }
+        //             Err(why) => {
+        //                 eprintln!("Failed to start D-Bus listener: {why:?}");
+        //                 std::process::exit(1);
+        //             }
+        //         }
+        //     });
+        //     Ok(())
+        // }
         Some(("reporter", sub_matches)) => {
             let modal = relago_proto::Modal {
                 unit: sub_matches
