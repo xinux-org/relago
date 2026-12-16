@@ -14,6 +14,7 @@ use relago_proto::{Modal, ProblemId, Severity};
 use relago_store::micro::{micro_report, report_id, SendMode, SystemInfo};
 use relago_store::{JsonStore, Limits, ProblemState, ProblemStore, Recorded};
 use tokio::sync::{mpsc, Mutex};
+use utils::bus::Bus;
 use utils::config::CONFIG;
 use zbus::interface;
 use zbus::object_server::SignalEmitter;
@@ -76,13 +77,19 @@ pub async fn run() -> anyhow::Result<()> {
         pending: Arc::clone(&shared_pending),
     };
 
-    let conn = zbus::connection::Builder::system()?
+    let bus = Bus::from_env()?;
+    let builder = match bus {
+        Bus::System => zbus::connection::Builder::system()?,
+        Bus::Session => zbus::connection::Builder::session()?,
+    };
+    let conn = builder
         .name("org.relago.DaemonService")?
         .serve_at("/org/relago/DaemonService", queue_for_dbus)?
         .build()
         .await?;
 
     let emitter = SignalEmitter::new(&conn, "/org/relago/DaemonService")?;
+    println!("relago: serving org.relago.DaemonService on the {bus} bus");
 
     let data_dir = CONFIG.get().data_dir.clone();
     let auto_send = CONFIG.get().auto_send;
