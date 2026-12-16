@@ -34,11 +34,19 @@ pub trait DaemonService {
 }
 
 pub async fn start_listener() -> anyhow::Result<()> {
-    let conn = Connection::system().await?;
+    let bus = Bus::from_env()?;
+    let conn = match bus {
+        Bus::System => Connection::system().await?,
+        Bus::Session => Connection::session().await?,
+    };
     let proxy = DaemonServiceProxy::new(&conn).await?;
     let mut stream = proxy.receive_crash_detected().await?;
-
-    println!("Agent is idling");
+    let owner = zbus::fdo::DBusProxy::new(&conn)
+        .await?
+        .get_name_owner("org.relago.DaemonService".try_into()?)
+        .await
+        .map_or_else(|_| "nobody yet".to_owned(), |owner| owner.to_string());
+    println!("Agent is idling on the {bus} bus; org.relago.DaemonService is owned by {owner}");
 
     while let Some(signal) = stream.next().await {
         match signal.args() {
