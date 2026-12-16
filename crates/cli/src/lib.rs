@@ -145,7 +145,7 @@ pub fn run() -> anyhow::Result<()> {
     let config_file = matches
         .get_one::<String>("config")
         .map_or(DEFAULT_CONFIG, String::as_str);
-    
+
     // Processes started from here (the agent starts `relago reporter`) use
     // the same config. Set while the process still has one thread.
     std::env::set_var("RELAGO_CONFIG", config_file);
@@ -359,4 +359,15 @@ fn cmd_exec(cmd: &str) -> anyhow::Result<()> {
 /// A fingerprint as `relago problems` shows it: `fp_v1:` and 12 digits.
 fn short(fingerprint: &str) -> &str {
     fingerprint.get(..18).unwrap_or(fingerprint)
+}
+
+fn run_agent() -> anyhow::Result<()> {
+    let runtime = tokio::runtime::Runtime::new()?;
+    runtime.block_on(async {
+        start_listener()
+            .await
+            .context("failed to start dbus listener")?;
+        std::future::pending::<()>().await;
+        Ok(())
+    })
 }
