@@ -1,4 +1,4 @@
-//! //! Runs the detectors (`relago_collect::detectors::ALL`) over the journal and
+//! Runs the detectors (`relago_collect::detectors::ALL`) over the journal and
 //! forwards their events to the agent over D-Bus (RFC 0001 §11 Phase 1;
 //! P1-10). The D-Bus interface and `Modal` are the old ones, until the app
 //! replaces the agent.
@@ -11,6 +11,8 @@ use relago_collect::runner::{current_boot_id, follow, Ticks};
 use relago_collect::summary::{legacy_modal, summary};
 use relago_collect::RawEvent;
 use relago_proto::{Modal, ProblemId, Severity};
+use relago_store::micro::{micro_report, report_id, SendMode, SystemInfo};
+use relago_store::{JsonStore, Limits, ProblemState, ProblemStore, Recorded};
 use tokio::sync::{mpsc, Mutex};
 use utils::config::CONFIG;
 use zbus::interface;
@@ -42,8 +44,8 @@ impl CrashQueue {
     }
 }
 
-// Runs the detectors on the journal from `start` on, calling `on_event`
-// for each event, until the journal fails. Blocking.
+/// Runs the detectors on the journal from `start` on, calling `on_event`
+/// for each event, until the journal fails. Blocking.
 pub fn detect(start: Start, on_event: impl FnMut(RawEvent)) -> anyhow::Result<()> {
     let boot_id = current_boot_id()?;
     let mut runner = runner(&boot_id);
@@ -84,6 +86,18 @@ pub async fn run() -> anyhow::Result<()> {
 
     let data_dir = CONFIG.get().data_dir.clone();
     let auto_send = CONFIG.get().auto_send;
+    let (mut store, notes) = JsonStore::open(&data_dir, Limits::default(), now_usec())
+        .with_context(|| format!("could not open the store in {}", data_dir.display()))?;
+    for note in &notes {
+        println!("relago: store: {note}");
+    }
+    let secret = store.state().secret();
+    println!(
+        "relago: store in {} with {} problems; automatic sending {}",
+        data_dir.display(),
+        store.problems().count(),
+        if auto_send { "on" } else { "off" }
+    );
 
     let (events, mut received) = mpsc::unbounded_channel();
     std::thread::spawn(move || {
@@ -104,26 +118,46 @@ pub async fn run() -> anyhow::Result<()> {
         tokio::select! {
             event = received.recv() => {
                 let Some(event) = event else {
+                    store.flush().ok();
                     bail!("the journal reader stopped");
                 };
-                let fingerprint = fingerprint(&event, &[]);
+                let fingerprint = fingerprint(&event, &secret);
+                let recorded = store.record(&fingerprint, &event);
+
+                println!("relago: detected {} -> {fingerprint} {recorded:?}", summary(&event));
+
+                if recorded != Recorded::New || event.severity_hint < Severity::High {
+                    continue;
+                }
                 let id = ProblemId(fingerprint.clone());
                 let modal = legacy_modal(&event);
                 shared_pending.lock().await.push(modal.clone());
                 emitter.crash_detected(modal).await?;
-
-                // notify state and auto sending
+                store.mark(&id, ProblemState::Notified, now_usec())?;
+                if auto_send {
+                    if let Some(problem) = store.problem(&id) {
+                        let report = micro_report(problem, &SystemInfo::collect(), SendMode::Auto, &report_id(), now_usec());
+                        let sent = sent.clone();
+                        tokio::task::spawn_blocking(move || {
+                            sent.send((fingerprint, report::micro::send(&report))).ok();
+                        });
+                    }
+                }
             }
             Some((fingerprint, result)) = sent_results.recv() => match result {
                 Ok(()) => {
                     println!("relago: sent the micro report of {fingerprint}");
+                    store.mark(&ProblemId(fingerprint), ProblemState::Reported, now_usec())?;
                 }
                 Err(error) => eprintln!("relago: could not send the micro report of {fingerprint}: {error:#}"),
             },
             _ = flush.tick() => {
-                    println!("relago can't write to store")
+                if let Err(error) = store.flush() {
+                    eprintln!("relago: could not write the store: {error:#}");
+                }
             }
             _ = terminate.recv() => {
+                store.flush().context("could not write the store on shutdown")?;
                 println!("relago: stopped");
                 return Ok(());
             }

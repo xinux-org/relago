@@ -6,11 +6,12 @@ use gui::start_listener;
 use relago_collect::runner::live::Start;
 use relago_collect::summary::summary;
 use relago_proto::Subject;
+use relago_store::micro::{micro_report, report_id, SendMode, SystemInfo};
+use relago_store::read_problems;
 use report::setup_key;
 use std::process;
 use utils::config::{Config, ConfigLayer, CONFIG};
 
-// const CONFIG_FILE: &str = "/home/lambdajon/workspace/xinux/relago/config.toml";
 const CONFIG_FILE: &str = "/var/lib/relago/config.toml";
 
 pub fn run() -> anyhow::Result<()> {
@@ -239,11 +240,62 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             Ok(())
         }
         Some(("problems", _)) => {
-            println!("Show problems");
+            let mut problems = read_problems(&CONFIG.get().data_dir)?;
+            problems.sort_by_key(|problem| std::cmp::Reverse(problem.last_seen));
+            for problem in &problems {
+                println!(
+                    "{}  {:<8} {:<8} {:<7} {:>4}x  {}",
+                    short(&problem.fingerprint),
+                    format!("{:?}", problem.severity).to_lowercase(),
+                    format!("{:?}", problem.state).to_lowercase(),
+                    problem.detector.as_str(),
+                    problem.count,
+                    match &problem.subject {
+                        Subject::Exe { path, .. } => path.clone(),
+                        Subject::Unit { name, .. } => name.clone(),
+                        Subject::Kernel => "kernel".to_owned(),
+                    }
+                );
+            }
+            println!("{} problems", problems.len());
             Ok(())
         }
         Some(("send", sub_matches)) => {
-            print!("not implemented");
+            let wanted = sub_matches
+                .get_one::<String>("problem")
+                .map(String::as_str)
+                .unwrap_or_default();
+            let problems = read_problems(&CONFIG.get().data_dir)?;
+            let matching: Vec<_> = problems
+                .iter()
+                .filter(|problem| {
+                    problem.fingerprint.starts_with(wanted) || short(&problem.fingerprint) == wanted
+                })
+                .collect();
+            let [problem] = matching.as_slice() else {
+                anyhow::bail!(
+                    "{} problems match `{wanted}`; give more of the fingerprint",
+                    matching.len()
+                );
+            };
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |since| {
+                    u64::try_from(since.as_micros()).unwrap_or(u64::MAX)
+                });
+            let report = micro_report(
+                problem,
+                &SystemInfo::collect(),
+                SendMode::Manual,
+                &report_id(),
+                now,
+            );
+            println!("{}", serde_json::to_string_pretty(&report)?);
+            if sub_matches.get_flag("dry-run") {
+                return Ok(());
+            }
+            report::micro::send(&report)?;
+            println!("sent to {}", CONFIG.get().server);
             Ok(())
         }
         Some(("configure", sub_matches)) => {
