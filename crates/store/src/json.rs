@@ -1,4 +1,4 @@
-// The store as JSON files under one root directory 
+// The store as JSON files under one root directory
 // Everything is in memory; `flush` writes what changed.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -347,7 +347,6 @@ impl ProblemStore for JsonStore {
         Ok(())
     }
 }
-
 
 pub fn read_problems(root: &Path) -> Result<Vec<Problem>> {
     Ok(entries(&root.join(PROBLEMS))?

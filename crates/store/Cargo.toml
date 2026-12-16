@@ -1,9 +1,9 @@
 [dependencies]
+relago-collect = {path = "../collect"}
+relago-proto = {path = "../proto"}
 anyhow.workspace = true
 hex.workspace = true
 rand.workspace = true
-relago-collect = {path = "../collect"}
-relago-proto = {path = "../proto"}
 serde.workspace = true
 serde_json.workspace = true
 

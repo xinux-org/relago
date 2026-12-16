@@ -1,4 +1,4 @@
-// What the store keeps, as written to disk. 
+// What the store keeps, as written to disk.
 // All times are µs since the epoch.
 
 use std::collections::BTreeMap;
