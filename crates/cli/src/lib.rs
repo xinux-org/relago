@@ -12,7 +12,9 @@ use report::setup_key;
 use std::process;
 use utils::config::{Config, ConfigLayer, CONFIG};
 
-const CONFIG_FILE: &str = "/var/lib/relago/config.toml";
+/// Where the config is unless `--config` or `RELAGO_CONFIG` says otherwise.
+/// The NixOS module passes `--config <data-dir>/config.toml`.
+const DEFAULT_CONFIG: &str = "/var/lib/relago/config.toml";
 
 pub fn run() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
@@ -26,6 +28,15 @@ pub fn run() -> anyhow::Result<()> {
         // without a subcommand clap prints the usage and exits with code 2.
         .subcommand_required(true)
         .arg_required_else_help(true)
+        .arg(
+            Arg::new("config")
+                .long("config")
+                .value_name("FILE")
+                .env("RELAGO_CONFIG")
+                .default_value(DEFAULT_CONFIG)
+                .global(true)
+                .help("The config file"),
+        )
         .subcommand(
             Command::new("exec")
                 .about("Run daemon")
@@ -130,6 +141,10 @@ pub fn run() -> anyhow::Result<()> {
         .subcommand(Command::new("setup-key").about("Setup GPG keys"))
         .get_matches();
 
+    let config_file = matches
+        .get_one::<String>("config")
+        .map_or(DEFAULT_CONFIG, String::as_str);
+
     // `detect` is for anyone who can read the journal, so it needs neither
     // the daemon's config nor access to it.
     if let Some(("detect", sub_matches)) = matches.subcommand() {
@@ -141,9 +156,14 @@ pub fn run() -> anyhow::Result<()> {
         return journal::detect(start, |event| println!("{}", summary(&event)))
             .context("relago detect stopped");
     }
+    // `configure` writes the config, creating it if needed, so it must not
+    // need it first.
+    if let Some(("configure", sub_matches)) = matches.subcommand() {
+        return Config::save_config(config_file, ConfigLayer::from_arg_matches(sub_matches)?);
+    }
 
     let config =
-        Config::get_config(CONFIG_FILE).with_context(|| format!("loading {CONFIG_FILE}"))?;
+        Config::get_config(config_file).with_context(|| format!("loading {config_file}"))?;
     CONFIG.set(move || config.clone());
     let tmp_dir = CONFIG.get().tmp_dir.to_string_lossy().into_owned();
 
@@ -296,10 +316,6 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
             }
             report::micro::send(&report)?;
             println!("sent to {}", CONFIG.get().server);
-            Ok(())
-        }
-        Some(("configure", sub_matches)) => {
-            Config::save_config(CONFIG_FILE, ConfigLayer::from_arg_matches(sub_matches)?)?;
             Ok(())
         }
         Some(("setup-key", _sub_matches)) => {
