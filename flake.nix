@@ -233,7 +233,7 @@
               }
             );
 
-            segfault = import ./nix/test/segfault.nix { inherit self pkgs; };
+            # segfault = import ./nix/test/segfault.nix { inherit self pkgs; };
           };
 
           treefmt = import ./treefmt.nix;

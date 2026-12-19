@@ -51,8 +51,7 @@ pub async fn start_listener() -> anyhow::Result<()> {
     while let Some(signal) = stream.next().await {
         match signal.args() {
             Ok(args) => {
-                println!("Signal received! args: {:?}", args);
-
+                println!("Signal received! args: {args:?}");
                 let modal_data = args.modal;
                 println!("Signal received! Crash in unit: {}", modal_data.unit);
 
