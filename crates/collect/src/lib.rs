@@ -1,4 +1,4 @@
-// pub mod bench;
+pub mod bench;
 mod collector;
 mod ctx;
 mod descriptor;
