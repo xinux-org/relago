@@ -133,9 +133,9 @@ pub async fn run() -> anyhow::Result<()> {
 
                 println!("relago: detected {} -> {fingerprint} {recorded:?}", summary(&event));
 
-                // if recorded != Recorded::New || event.severity_hint < Severity::High {
-                //     continue;
-                // }
+                if recorded != Recorded::New || event.severity_hint < Severity::High {
+                    continue;
+                }
                 let id = ProblemId(fingerprint.clone());
                 let modal = legacy_modal(&event);
                 shared_pending.lock().await.push(modal.clone());
