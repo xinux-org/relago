@@ -13,7 +13,7 @@ pub enum Severity {
 
 // Who is owner of problem `user` or `system`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(tag = "type", rename_all = "lowercase")]
 pub enum Owner {
     User { uid: u32 },
     System,
@@ -87,7 +87,14 @@ mod tests {
             serde_json::to_value(ProblemKind::OomKill)?,
             json!("oom_kill")
         );
-        assert_eq!(serde_json::to_value(Owner::System)?, json!("system"));
+        assert_eq!(
+            serde_json::to_value(Owner::System)?,
+            json!({"type": "system"})
+        );
+        assert_eq!(
+            serde_json::to_value(Owner::User { uid: 1000 })?,
+            json!({"type": "user", "uid": 1000})
+        );
         assert_eq!(
             serde_json::to_value(Subject::Exe {
                 path: "/nix/store/abc-firefox-131.0/bin/firefox".to_owned(),
