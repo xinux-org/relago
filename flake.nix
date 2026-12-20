@@ -122,6 +122,7 @@
               (
                 builtins.match ".*ftl$" path != null
                 || builtins.match ".*\\.export" path != null
+                || builtins.match ".*/tests/fixtures/.*\\.json$" path != null
                 || craneLib.filterCargoSources path type
               );
           };
