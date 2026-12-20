@@ -1,0 +1,49 @@
+[
+  {
+    "emit": {
+      "detector": "CRASH-1",
+      "kind": "coredump",
+      "at": 1796439056000000,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "exe",
+        "path": "/nix/store/qlpfar2zpn999vzhmirf2g7xcfqrkkdb-segfault.c-0.0.1/bin/main",
+        "package": {
+          "name": "segfault.c",
+          "version": "0.0.1"
+        }
+      },
+      "severity_hint": "high",
+      "dedup_key": "20000000000000000000000000000001:1371:1796439056000000",
+      "details": {
+        "coredump": {
+          "signal": {
+            "number": 11,
+            "name": "SIGSEGV"
+          },
+          "frames": [
+            {
+              "module": "main"
+            },
+            {
+              "fn": "__libc_start_main@@GLIBC_2.34",
+              "module": "libc.so.6"
+            },
+            {
+              "module": "main"
+            }
+          ],
+          "comm": "main",
+          "unit": "xinux-c-segfault.service",
+          "core_available": true
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=3a6;b=20000000000000000000000000000001;m=109277c;t=661da0fdad708;x=1701bfed2a1e9446"
+      ]
+    }
+  }
+]

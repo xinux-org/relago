@@ -1,0 +1,36 @@
+[
+  {
+    "emit": {
+      "detector": "SVC-1",
+      "kind": "unit_failure",
+      "at": 1796439081955372,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "unit",
+        "name": "xinux-case-fail-then-recover.service",
+        "user": false
+      },
+      "severity_hint": "low",
+      "dedup_key": "20000000000000000000000000000001:xinux-case-fail-then-recover.service:54993376592446e4989dd2e220a3dcae",
+      "details": {
+        "unit_failure": {
+          "result": "exit-code",
+          "exit_code": "exited",
+          "exit_status": 1,
+          "restart_count": 1,
+          "recovered": true,
+          "user_unit": false
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=41a;b=20000000000000000000000000000001;m=2857f3c;t=661da11572ec7;x=14c8f3a825f1bb19",
+        "s=30000000000000000000000000000001;i=41b;b=20000000000000000000000000000001;m=28580a0;t=661da1157302c;x=a0b103486c82e846",
+        "s=30000000000000000000000000000001;i=41c;b=20000000000000000000000000000001;m=2954a5a;t=661da1166f9e6;x=55c587cf76a5321e",
+        "s=30000000000000000000000000000001;i=41d;b=20000000000000000000000000000001;m=2955278;t=661da11670204;x=5f3b921efc4d3bf4"
+      ]
+    }
+  }
+]

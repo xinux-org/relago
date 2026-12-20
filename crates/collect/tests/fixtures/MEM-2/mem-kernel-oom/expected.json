@@ -1,0 +1,32 @@
+[
+  {
+    "emit": {
+      "detector": "MEM-2",
+      "kind": "oom_kill",
+      "at": 1796439094406924,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "unit",
+        "name": "xinux-case-mem-kernel-oom.service",
+        "user": false
+      },
+      "severity_hint": "high",
+      "dedup_key": "20000000000000000000000000000001:1791",
+      "details": {
+        "oom_kill": {
+          "killer": "kernel",
+          "constraint": "CONSTRAINT_MEMCG",
+          "anon_rss_kib": 65152
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=49c;b=20000000000000000000000000000001;m=3437f80;t=661da12152f0c;x=99a74e1b467a2684",
+        "s=30000000000000000000000000000001;i=49d;b=20000000000000000000000000000001;m=3438826;t=661da121537b2;x=1ae82916434ddb1e",
+        "s=30000000000000000000000000000001;i=49e;b=20000000000000000000000000000001;m=3438850;t=661da121537dc;x=b578a894df39fd5a"
+      ]
+    }
+  }
+]

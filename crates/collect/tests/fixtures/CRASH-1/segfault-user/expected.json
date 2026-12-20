@@ -1,0 +1,54 @@
+[
+  {
+    "emit": {
+      "detector": "CRASH-1",
+      "kind": "coredump",
+      "at": 1796439069000000,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "user",
+        "uid": 1000
+      },
+      "subject": {
+        "type": "exe",
+        "path": "/nix/store/c6waf0acjrss6xqc3lcyq6843nppq6w4-xinux-case-segfault-user-0.1.0/bin/main",
+        "package": {
+          "name": "xinux-case-segfault-user",
+          "version": "0.1.0"
+        }
+      },
+      "severity_hint": "critical",
+      "dedup_key": "20000000000000000000000000000001:1506:1796439069000000",
+      "details": {
+        "coredump": {
+          "signal": {
+            "number": 11,
+            "name": "SIGSEGV"
+          },
+          "frames": [
+            {
+              "module": "main"
+            },
+            {
+              "fn": "__libc_start_call_main",
+              "module": "libc.so.6"
+            },
+            {
+              "fn": "__libc_start_main@@GLIBC_2.34",
+              "module": "libc.so.6"
+            },
+            {
+              "module": "main"
+            }
+          ],
+          "comm": "main",
+          "unit": "backdoor.service",
+          "core_available": true
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=3c1;b=20000000000000000000000000000001;m=1c5acc5;t=661da10975c51;x=cc5560bc19981d80"
+      ]
+    }
+  }
+]

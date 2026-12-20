@@ -1,0 +1,91 @@
+[
+  {
+    "emit": {
+      "detector": "CRASH-1",
+      "kind": "coredump",
+      "at": 1796439065000000,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "exe",
+        "path": "/nix/store/k5xhq4569xqml2qp5dascp0dkkgvs4a6-xinux-case-rust-panic-abort-0.1.0/bin/main",
+        "package": {
+          "name": "xinux-case-rust-panic-abort",
+          "version": "0.1.0"
+        }
+      },
+      "severity_hint": "high",
+      "dedup_key": "20000000000000000000000000000001:1462:1796439065000000",
+      "details": {
+        "coredump": {
+          "signal": {
+            "number": 6,
+            "name": "SIGABRT"
+          },
+          "frames": [
+            {
+              "fn": "__pthread_kill_implementation",
+              "module": "libc.so.6"
+            },
+            {
+              "fn": "raise",
+              "module": "libc.so.6"
+            },
+            {
+              "fn": "abort",
+              "module": "libc.so.6"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "module": "main"
+            },
+            {
+              "fn": "__libc_start_main@@GLIBC_2.34",
+              "module": "libc.so.6"
+            },
+            {
+              "module": "main"
+            }
+          ],
+          "comm": "main",
+          "unit": "xinux-case-rust-panic-abort.service",
+          "core_available": true
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=3b8;b=20000000000000000000000000000001;m=1870f24;t=661da1058beb0;x=7ff93a8567317800"
+      ]
+    }
+  }
+]

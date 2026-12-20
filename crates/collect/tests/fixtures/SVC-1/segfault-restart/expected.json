@@ -1,0 +1,35 @@
+[
+  {
+    "emit": {
+      "detector": "SVC-1",
+      "kind": "unit_failure",
+      "at": 1796439078837441,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "unit",
+        "name": "xinux-case-segfault-restart.service",
+        "user": false
+      },
+      "severity_hint": "high",
+      "dedup_key": "20000000000000000000000000000001:xinux-case-segfault-restart.service:9ccec1fa34e142bf8c6f29e511c03cfd",
+      "details": {
+        "unit_failure": {
+          "result": "start-limit-hit",
+          "exit_code": "dumped",
+          "exit_status": 11,
+          "restart_count": 5,
+          "recovered": false,
+          "user_unit": false
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=411;b=20000000000000000000000000000001;m=252ddf2;t=661da11248d7e;x=f8bc60a62239a9fc",
+        "s=30000000000000000000000000000001;i=414;b=20000000000000000000000000000001;m=255e4c1;t=661da11279449;x=bf30727be87b239",
+        "s=30000000000000000000000000000001;i=416;b=20000000000000000000000000000001;m=255ed35;t=661da11279cc1;x=539b09332fb9873c"
+      ]
+    }
+  }
+]

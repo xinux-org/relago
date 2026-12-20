@@ -1,0 +1,54 @@
+[
+  {
+    "emit": {
+      "detector": "CRASH-1",
+      "kind": "coredump",
+      "at": 1796439072000000,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "user",
+        "uid": 1000
+      },
+      "subject": {
+        "type": "exe",
+        "path": "/nix/store/diz1sjqqc0sxv15qkd1l6ply5qpy922n-xinux-case-segfault-user-service-0.1.0/bin/main",
+        "package": {
+          "name": "xinux-case-segfault-user-service",
+          "version": "0.1.0"
+        }
+      },
+      "severity_hint": "critical",
+      "dedup_key": "20000000000000000000000000000001:1544:1796439072000000",
+      "details": {
+        "coredump": {
+          "signal": {
+            "number": 11,
+            "name": "SIGSEGV"
+          },
+          "frames": [
+            {
+              "module": "main"
+            },
+            {
+              "fn": "__libc_start_call_main",
+              "module": "libc.so.6"
+            },
+            {
+              "fn": "__libc_start_main@@GLIBC_2.34",
+              "module": "libc.so.6"
+            },
+            {
+              "module": "main"
+            }
+          ],
+          "comm": "main",
+          "unit": "xinux-case-segfault-user-service.service",
+          "core_available": true
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=3d9;b=20000000000000000000000000000001;m=1f717be;t=661da10c8c749;x=35b4252d82caf19c"
+      ]
+    }
+  }
+]
