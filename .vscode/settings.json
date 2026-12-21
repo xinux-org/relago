@@ -1,0 +1,21 @@
+{
+  "files.exclude": {
+    "**/*.vo": true,
+    "**/*.vok": true,
+    "**/*.vos": true,
+    "**/*.aux": true,
+    "**/*.glob": true,
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/.jj": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/.idea": true,
+    "**/.lsp": true,
+    "**/.vscode": true,
+    "**/CVS": true,
+    "**/node_modules": true,
+    "**/target": true
+  }
+}

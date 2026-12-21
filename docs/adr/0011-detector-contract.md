@@ -1,6 +1,6 @@
 # ADR 0011: One detector contract with closed outputs and declared capabilities
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-05
 - **Deciders:** Relago maintainers
 - **Related:** [RFC 0001](../rfc/0001-daemon-redesign.md) §5.1, §7.2; [RFC 0002](../rfc/0002-detectors.md) §3, §3.9, §6, open point 2; [RFC 0004](../rfc/0004-nix-problems.md) §7, §8, §12 K1; [ADR 0002](0002-json-file-problem-store.md) (store rules), [ADR 0007](0007-report-structure.md) (closed `details`)
