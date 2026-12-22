@@ -162,7 +162,7 @@ impl State {
 
 // `ignores.json`: problems that are recorded but never Notified
 // An entry with a `uid` is that user's and covers only their
-// problems; one without is the admins' and covers everyone's. 
+// problems; one without is the admins' and covers everyone's.
 // The daemon writes it, on requests over D-Bus, and reads it again on
 // SIGHUP, for edits by hand.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

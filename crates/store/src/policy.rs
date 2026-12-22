@@ -1,4 +1,3 @@
-
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::time::Duration;
 
@@ -22,7 +21,7 @@ impl Default for PolicyConfig {
             renotify_after: Duration::from_hours(24),
             rate_limit: 3,
             rate_window: Duration::from_mins(10),
-            boot_grace: Duration::from_secs(120),
+            boot_grace: Duration::from_mins(2),
         }
     }
 }
