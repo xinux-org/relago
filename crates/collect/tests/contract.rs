@@ -1,5 +1,5 @@
 // Contract tests for every registered detector,
-// over every recorded fixture: not only its own scenarios.
+// over every recording: not only its own scenarios.
 
 mod common;
 
@@ -14,8 +14,8 @@ use relago_proto::DetectorId;
 
 /// Runs `check` for every detector and scenario, and fails with every
 /// failure at once.
-fn for_each_run(check: impl Fn(Make, &common::Scenario) -> Result<()>) -> Result<()> {
-    let scenarios = common::scenarios()?;
+fn for_each_run(check: impl Fn(Make, &common::Recording) -> Result<()>) -> Result<()> {
+    let scenarios = common::recordings()?;
     let failures: Vec<String> = ALL
         .iter()
         .flat_map(|make| {

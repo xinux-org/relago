@@ -70,12 +70,15 @@ const GOLDEN: &[(&str, &str)] = &[
     ),
 ];
 
-/// The event of a scenario's hand-written `expected.json`.
+/// The event of a scenario's hand-written `<recording>/<detector>.json`.
 fn expected_event(scenario: &str) -> Result<RawEvent> {
+    let (detector, recording) = scenario
+        .split_once('/')
+        .with_context(|| format!("{scenario} is not <detector>/<recording>"))?;
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")
-        .join(scenario)
-        .join("expected.json");
+        .join(recording)
+        .join(format!("{detector}.json"));
     let outputs: Vec<DetectorOutput> = serde_json::from_slice(&fs::read(&path)?)?;
     outputs
         .into_iter()

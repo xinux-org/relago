@@ -9,6 +9,9 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 
+[dev-dependencies]
+toml = "1.1"
+
 [features]
 # Journal queries against the systemd journal; needs libsystemd, so Linux only.
 live = ["relago-journal/live"]

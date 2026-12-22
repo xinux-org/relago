@@ -2,6 +2,7 @@
 // uses only part of it.
 #![allow(dead_code)]
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use std::{fs, io};
@@ -9,23 +10,19 @@ use std::{fs, io};
 use anyhow::{Context, Result};
 use relago_collect::bench::DetectorBench;
 use relago_collect::{Detector, DetectorOutput};
+use serde::Deserialize;
 
 pub const SETTLE: Duration = Duration::from_mins(5);
 
-// `crates/collect/tests/fixtures/<detector>/<scenario>/`.
-pub struct Scenario {
-    pub detector: String,
+// `crates/collect/tests/fixtures/<name>/`: one `journalctl -o export` recording.
+pub struct Recording {
     pub name: String,
     pub dir: PathBuf,
 }
 
-impl Scenario {
+impl Recording {
     pub fn input(&self) -> PathBuf {
         self.dir.join("input.export")
-    }
-
-    pub fn expected(&self) -> PathBuf {
-        self.dir.join("expected.json")
     }
 
     pub fn run<D: Detector>(&self, detector: D) -> Result<Vec<DetectorOutput>> {
@@ -35,41 +32,90 @@ impl Scenario {
     }
 }
 
-impl std::fmt::Display for Scenario {
+impl std::fmt::Display for Recording {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}/{}", self.detector, self.name)
+        write!(f, "{}", self.name)
     }
 }
 
-fn subdirs(path: &Path) -> io::Result<Vec<PathBuf>> {
-    let mut paths = fs::read_dir(path)?
+// A recording that `fixtures/detectors.toml` gives a detector, with the
+// outputs expected of it in `<name>/<detector>.json`.
+pub struct Scenario {
+    pub detector: String,
+    pub recording: Recording,
+}
+
+impl Scenario {
+    pub fn input(&self) -> PathBuf {
+        self.recording.input()
+    }
+
+    pub fn expected(&self) -> PathBuf {
+        self.recording.dir.join(format!("{}.json", self.detector))
+    }
+
+    pub fn run<D: Detector>(&self, detector: D) -> Result<Vec<DetectorOutput>> {
+        self.recording.run(detector)
+    }
+}
+
+impl std::fmt::Display for Scenario {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}/{}", self.detector, self.recording)
+    }
+}
+
+// One table of `detectors.toml`.
+#[derive(Deserialize)]
+struct Groups {
+    positive: Vec<String>,
+    negative: Vec<String>,
+}
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
+}
+
+fn recording(name: &str) -> Recording {
+    Recording {
+        name: name.to_owned(),
+        dir: root().join(name),
+    }
+}
+
+// Every recording, whichever detectors it serves.
+pub fn recordings() -> Result<Vec<Recording>> {
+    let root = root();
+    let mut paths = fs::read_dir(&root)
+        .with_context(|| format!("no fixtures in {}", root.display()))?
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<io::Result<Vec<_>>>()?;
     paths.retain(|path| path.is_dir());
     paths.sort();
-    Ok(paths)
-}
-
-fn name(path: &Path) -> String {
-    path.file_name()
-        .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
-}
-
-// Every recorded scenario, of every detector.
-pub fn scenarios() -> Result<Vec<Scenario>> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
-    let detectors = subdirs(&root).with_context(|| format!("no fixtures in {}", root.display()))?;
-    Ok(detectors
+    Ok(paths
         .iter()
-        .map(|detector| Ok((name(detector), subdirs(detector)?)))
-        .collect::<io::Result<Vec<_>>>()?
+        .filter_map(|path| path.file_name())
+        .map(|name| recording(&name.to_string_lossy()))
+        .collect())
+}
+
+// Every scenario of every detector, as `detectors.toml` lists them.
+pub fn scenarios() -> Result<Vec<Scenario>> {
+    let path = root().join("detectors.toml");
+    let text = fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+    let detectors: BTreeMap<String, Groups> =
+        toml::from_str(&text).with_context(|| path.display().to_string())?;
+    Ok(detectors
         .into_iter()
-        .flat_map(|(detector, dirs)| {
-            dirs.into_iter().map(move |dir| Scenario {
-                detector: detector.clone(),
-                name: name(&dir),
-                dir,
-            })
+        .flat_map(|(detector, groups)| {
+            groups
+                .positive
+                .into_iter()
+                .chain(groups.negative)
+                .map(move |name| Scenario {
+                    detector: detector.clone(),
+                    recording: recording(&name),
+                })
         })
         .collect())
 }

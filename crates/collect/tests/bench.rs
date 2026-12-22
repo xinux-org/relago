@@ -106,7 +106,7 @@ impl Detector for Counter {
 
 fn fixture(scenario: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/CRASH-1")
+        .join("tests/fixtures")
         .join(scenario)
         .join("input.export")
 }

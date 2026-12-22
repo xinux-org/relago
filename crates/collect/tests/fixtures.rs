@@ -1,5 +1,5 @@
 // Every registered detector against its recorded scenarios
-// (`tests/fixtures/<ID>/<scenario>/`). `expected.json` is written by hand from
+// (`tests/fixtures/detectors.toml`). `<scenario>/<ID>.json` is written by hand from
 // and never generated from the detector's output
 
 mod common;
@@ -33,9 +33,10 @@ fn detectors_match_their_scenarios() -> Result<()> {
 }
 
 fn check(scenario: &common::Scenario, make: Make) -> Result<()> {
-    let expected = fs::read(scenario.expected()).context("no expected.json; write it by hand")?;
-    let expected: Vec<DetectorOutput> =
-        serde_json::from_slice(&expected).context("expected.json is not a DetectorOutput list")?;
+    let expected = fs::read(scenario.expected())
+        .with_context(|| format!("no {}; write it by hand", scenario.expected().display()))?;
+    let expected: Vec<DetectorOutput> = serde_json::from_slice(&expected)
+        .context("expected outputs are not a DetectorOutput list")?;
     let actual = scenario.run(make())?;
     anyhow::ensure!(
         actual == expected,

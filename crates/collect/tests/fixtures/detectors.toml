@@ -30,5 +30,7 @@ positive = ["py-zerodivision", "fail-then-recover", "segfault-restart"]
 negative = ["clean-system-unit", "segfault-user-service"]
 
 [SVC-2]
-positive = ["segfault-user-service"]
-negative = ["clean-user-unit", "py-zerodivision"]
+positive = []
+# segfault-user-service fails with core-dump, which SVC-2 leaves to CRASH-1:
+# the known gap in MISSING_SCENARIOS (tests/fixtures.rs).
+negative = ["clean-user-unit", "py-zerodivision", "segfault-user-service"]

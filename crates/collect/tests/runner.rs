@@ -88,7 +88,11 @@ fn runner_matches_every_scenario() -> Result<()> {
                     .filter(|event| event.detector.as_str() == scenario.detector)
                     .map(|event| DetectorOutput::Emit(Box::new(event)))
                     .collect();
-                anyhow::ensure!(own == expected, "runner differs from expected.json");
+                anyhow::ensure!(
+                    own == expected,
+                    "runner differs from {}",
+                    scenario.expected().display()
+                );
                 Ok(())
             };
             check().err().map(|e| format!("{scenario}: {e:#}"))
@@ -100,8 +104,8 @@ fn runner_matches_every_scenario() -> Result<()> {
 
 #[test]
 fn a_crash_loop_is_five_crashes_and_one_failure() -> Result<()> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/SVC-1/segfault-restart/input.export");
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/segfault-restart/input.export");
     let (_, events) = run(ALL, recording(&path)?)?;
     let lines: Vec<String> = events.iter().map(summary).collect();
     let crashes = lines
@@ -211,8 +215,8 @@ fn a_panicking_detector_is_disabled_and_the_others_go_on() -> Result<()> {
 
 #[test]
 fn events_become_the_old_signal() -> Result<()> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/CRASH-1/segfault-debug/input.export");
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/segfault-debug/input.export");
     let (_, events) = run(ALL, recording(&path)?)?;
     let [event] = events.as_slice() else {
         anyhow::bail!("expected one event, got {}", events.len());

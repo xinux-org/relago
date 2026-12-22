@@ -105,7 +105,7 @@ Rejected for the execution model:
 Detectors are functions of their state, their input and `Ctx`, so every test is deterministic with a fake context.
 
 1. **Unit tests** with a `DetectorBench`: one detector with a fake `Ctx` (fake clock, journal backed by `journalctl -o export` files, temporary filesystem root, in-memory state). Feed inputs, advance the clock, snapshot the outputs (`insta`).
-2. **Fixture scenarios** per detector, in `crates/collect/tests/fixtures/<ID>/<scenario>/`: `input.export`, optional `sysfs/`, `script.toml` (clock steps, ticks, restart points) and `expected.json` (the `DetectorOutput` list). At least one positive and two negative scenarios per detector (RFC 0002 §6.1).
+2. **Fixture scenarios** per detector. Each recording is `crates/collect/tests/fixtures/<scenario>/input.export`, with optional `sysfs/` and `script.toml` (clock steps, ticks, restart points); `fixtures/detectors.toml` gives each detector its positive and negative scenarios, and `<scenario>/<ID>.json` holds the `DetectorOutput` list expected of that detector. At least one positive and two negative scenarios per detector (RFC 0002 §6.1).
 3. **Contract tests**, run automatically for every registered detector:
    - descriptor is valid, IDs are unique, default config parses against its schema;
    - emitted kinds match the declared kinds, and every `details` validates against its JSON schema;
