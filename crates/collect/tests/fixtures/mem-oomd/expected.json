@@ -1,0 +1,28 @@
+[
+  {
+    "emit": {
+      "detector": "MEM-1",
+      "kind": "oom_kill",
+      "at": 1796439109687171,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "unit",
+        "name": "xinux-case-mem-oomd.service",
+        "user": false
+      },
+      "severity_hint": "high",
+      "dedup_key": "20000000000000000000000000000001:xinux-case-mem-oomd.service:1796439109687171",
+      "details": {
+        "oom_kill": {
+          "killer": "oomd"
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=4af;b=20000000000000000000000000000001;m=42ca7f7;t=661da12fe5783;x=8cf3411ff8b31e03"
+      ]
+    }
+  }
+]

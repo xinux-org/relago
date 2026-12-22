@@ -1,0 +1,34 @@
+[
+  {
+    "emit": {
+      "detector": "SVC-1",
+      "kind": "unit_failure",
+      "at": 1796439086179937,
+      "boot_id": "20000000000000000000000000000001",
+      "owner": {
+        "type": "system"
+      },
+      "subject": {
+        "type": "unit",
+        "name": "xinux-py-zerodivision.service",
+        "user": false
+      },
+      "severity_hint": "high",
+      "dedup_key": "20000000000000000000000000000001:xinux-py-zerodivision.service:95b6c5f053fc41daa02027534e542110",
+      "details": {
+        "unit_failure": {
+          "result": "exit-code",
+          "exit_code": "exited",
+          "exit_status": 1,
+          "restart_count": 0,
+          "recovered": false,
+          "user_unit": false
+        }
+      },
+      "evidence": [
+        "s=30000000000000000000000000000001;i=425;b=20000000000000000000000000000001;m=2c5f3c0;t=661da1197a34c;x=98e4200bbb4c74f8",
+        "s=30000000000000000000000000000001;i=426;b=20000000000000000000000000000001;m=2c5f6d5;t=661da1197a661;x=23b410a53ff0a845"
+      ]
+    }
+  }
+]
