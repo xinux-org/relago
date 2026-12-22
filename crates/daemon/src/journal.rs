@@ -3,32 +3,106 @@
 // P1-10). The D-Bus interface and `Modal` are the old ones, until the app
 // replaces the agent.
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use anyhow::{bail, Context};
 use relago_collect::fingerprint::fingerprint;
 use relago_collect::runner::live::{runner, LiveSource, Start};
 use relago_collect::runner::{current_boot_id, follow, Followed, Ticks};
 use relago_collect::summary::{legacy_modal, summary};
-use relago_proto::{Modal, ProblemId, Severity};
+use relago_proto::{Details, Modal, ProblemId, Severity, Subject};
 use relago_store::micro::{micro_report, report_id, SendMode, SystemInfo};
-use relago_store::{DetectorState, JsonStore, Limits, ProblemState, ProblemStore, Recorded};
-use tokio::sync::{mpsc, Mutex};
+use relago_store::policy::{Decision, Policy, PolicyConfig, Why};
+use relago_store::{
+    Boot, Caller, DetectorState, Ignore, IgnoreEntry, JsonStore, Limits, Problem, ProblemState,
+    ProblemStore, Recorded,
+};
+use tokio::sync::{mpsc, oneshot};
 use utils::bus::Bus;
 use utils::config::CONFIG;
-use zbus::interface;
+use zbus::message::Header;
+use zbus::names::BusName;
 use zbus::object_server::SignalEmitter;
+use zbus::{fdo, interface};
 
-pub struct CrashQueue {
-    pub pending: Arc<Mutex<Vec<Modal>>>,
+// A request from a D-Bus client, answered by the main loop, which owns the
+// store; `caller` is who asked.
+pub enum Request {
+    // The caller's problems still waiting for a session (P2-7).
+    Pending {
+        caller: Caller,
+        reply: oneshot::Sender<Vec<Modal>>,
+    },
+    // A session has shown this problem's notification.
+    Delivered {
+        caller: Caller,
+        fingerprint: String,
+        reply: oneshot::Sender<Result<(), String>>,
+    },
+    Ignore {
+        caller: Caller,
+        entry: IgnoreEntry,
+        reply: oneshot::Sender<Result<bool, String>>,
+    },
+    Unignore {
+        caller: Caller,
+        entry: IgnoreEntry,
+        reply: oneshot::Sender<Result<bool, String>>,
+    },
+    ListIgnores {
+        caller: Caller,
+        reply: oneshot::Sender<Vec<IgnoreEntry>>,
+    },
 }
 
-impl Clone for CrashQueue {
-    fn clone(&self) -> Self {
-        Self {
-            pending: Arc::clone(&self.pending),
-        }
+pub struct CrashQueue {
+    requests: mpsc::UnboundedSender<Request>,
+}
+
+impl CrashQueue {
+    async fn ask<T>(&self, request: impl FnOnce(oneshot::Sender<T>) -> Request) -> fdo::Result<T> {
+        let (reply, answer) = oneshot::channel();
+        self.requests
+            .send(request(reply))
+            .map_err(|_closed| fdo::Error::Failed("the daemon is stopping".to_owned()))?;
+        answer
+            .await
+            .map_err(|_dropped| fdo::Error::Failed("the daemon did not answer".to_owned()))
     }
+}
+
+async fn caller(header: &Header<'_>, conn: &zbus::Connection) -> fdo::Result<Caller> {
+    let sender = header
+        .sender()
+        .ok_or_else(|| fdo::Error::Failed("the message has no sender".to_owned()))?;
+    let uid = fdo::DBusProxy::new(conn)
+        .await?
+        .get_connection_unix_user(BusName::from(sender.to_owned()))
+        .await?;
+    let passwd = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
+    let group = std::fs::read_to_string("/etc/group").unwrap_or_default();
+    Ok(Caller::from_accounts(uid, &passwd, &group))
+}
+
+fn ignore_entry(
+    kind: &str,
+    value: String,
+    everyone: bool,
+    caller: Caller,
+) -> fdo::Result<IgnoreEntry> {
+    let what = match kind {
+        "fingerprint" => Ignore::Fingerprint(value),
+        "package" => Ignore::Package(value),
+        "unit" => Ignore::Unit(value),
+        other => {
+            return Err(fdo::Error::InvalidArgs(format!(
+                "{other}: expected fingerprint, package or unit"
+            )))
+        }
+    };
+    Ok(IgnoreEntry {
+        what,
+        uid: (!everyone).then_some(caller.uid),
+    })
 }
 
 #[interface(name = "org.relago.DaemonService")]
@@ -36,12 +110,89 @@ impl CrashQueue {
     #[zbus(signal)]
     async fn crash_detected(signal_emitter: &SignalEmitter<'_>, modal: Modal) -> zbus::Result<()>;
 
-    async fn pop_crash(&self) -> Option<Modal> {
-        self.pending.lock().await.pop()
+    async fn pending_notifications(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &zbus::Connection,
+    ) -> fdo::Result<Vec<Modal>> {
+        let caller = caller(&header, conn).await?;
+        self.ask(|reply| Request::Pending { caller, reply }).await
     }
 
-    async fn has_pending(&self) -> bool {
-        !self.pending.lock().await.is_empty()
+    async fn mark_delivered(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &zbus::Connection,
+        fingerprint: String,
+    ) -> fdo::Result<()> {
+        let caller = caller(&header, conn).await?;
+        self.ask(|reply| Request::Delivered {
+            caller,
+            fingerprint,
+            reply,
+        })
+        .await?
+        .map_err(fdo::Error::AccessDenied)
+    }
+
+    async fn ignore(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &zbus::Connection,
+        kind: String,
+        value: String,
+        everyone: bool,
+    ) -> fdo::Result<bool> {
+        let caller = caller(&header, conn).await?;
+        let entry = ignore_entry(&kind, value, everyone, caller)?;
+        self.ask(|reply| Request::Ignore {
+            caller,
+            entry,
+            reply,
+        })
+        .await?
+        .map_err(fdo::Error::AccessDenied)
+    }
+
+    async fn unignore(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &zbus::Connection,
+        kind: String,
+        value: String,
+        everyone: bool,
+    ) -> fdo::Result<bool> {
+        let caller = caller(&header, conn).await?;
+        let entry = ignore_entry(&kind, value, everyone, caller)?;
+        self.ask(|reply| Request::Unignore {
+            caller,
+            entry,
+            reply,
+        })
+        .await?
+        .map_err(fdo::Error::AccessDenied)
+    }
+
+    async fn list_ignores(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &zbus::Connection,
+    ) -> fdo::Result<Vec<(String, String, bool)>> {
+        let caller = caller(&header, conn).await?;
+        let entries = self
+            .ask(|reply| Request::ListIgnores { caller, reply })
+            .await?;
+        Ok(entries
+            .into_iter()
+            .map(|entry| {
+                let (kind, value) = match entry.what {
+                    Ignore::Fingerprint(value) => ("fingerprint", value),
+                    Ignore::Package(value) => ("package", value),
+                    Ignore::Unit(value) => ("unit", value),
+                };
+                (kind.to_owned(), value, entry.uid.is_none())
+            })
+            .collect())
     }
 }
 
@@ -83,19 +234,12 @@ pub fn detect(
 }
 
 pub async fn run() -> anyhow::Result<()> {
+    // SIGHUP reloads the ignore list (`ignores.json`); handled in the loop.
     let mut hangup = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::hangup())
         .context("installing the SIGHUP handler")?;
-    tokio::spawn(async move {
-        while hangup.recv().await.is_some() {
-            println!("SIGHUP received: the daemon has nothing to reload, ignoring");
-        }
-    });
 
-    let shared_pending: Arc<Mutex<Vec<Modal>>> = Arc::new(Mutex::new(vec![]));
-
-    let queue_for_dbus = CrashQueue {
-        pending: Arc::clone(&shared_pending),
-    };
+    let (requests, mut asked) = mpsc::unbounded_channel();
+    let queue_for_dbus = CrashQueue { requests };
 
     let bus = Bus::from_env()?;
     let builder = match bus {
@@ -132,6 +276,54 @@ pub async fn run() -> anyhow::Result<()> {
         .clone()
         .map_or(Start::Tail, Start::Cursor);
     let saved = store.state().detectors.clone();
+
+    let boot_id = current_boot_id()?;
+    let new_boot = store
+        .state()
+        .boots
+        .last()
+        .is_none_or(|boot| boot.boot_id != boot_id);
+    if new_boot {
+        let boots = &mut store.state_mut().boots;
+        boots.push(Boot {
+            boot_id,
+            started_at: now_usec(),
+            kernel: None,
+            system_hash: None,
+            nixos_version: None,
+            generation: None,
+        });
+        let excess = boots.len().saturating_sub(20);
+        boots.drain(..excess);
+    }
+    let threshold = CONFIG.get().notify_min_severity.clone();
+    let notify_min_severity: Severity =
+        serde_json::from_value(serde_json::Value::String(threshold.clone())).with_context(
+            || format!("notify_min_severity = {threshold:?}: expected info, low, high or critical"),
+        )?;
+    let policy_config = {
+        let config = CONFIG.get();
+        PolicyConfig {
+            notify_min_severity,
+            renotify_after: std::time::Duration::from_secs(config.renotify_after_secs),
+            rate_limit: usize::try_from(config.rate_limit).unwrap_or(usize::MAX),
+            rate_window: std::time::Duration::from_secs(config.rate_window_secs),
+            boot_grace: std::time::Duration::from_secs(config.boot_grace_secs),
+        }
+    };
+    let mut policy = Policy::new(policy_config, now_usec(), new_boot);
+    println!(
+        "relago: notifying {threshold} and above{}; {} ignored",
+        if new_boot {
+            format!(
+                ", after a {} s boot grace period",
+                policy_config.boot_grace.as_secs()
+            )
+        } else {
+            String::new()
+        },
+        store.ignores().ignores.len()
+    );
 
     let (events, mut received) = mpsc::unbounded_channel();
     std::thread::spawn(move || {
@@ -170,25 +362,36 @@ pub async fn run() -> anyhow::Result<()> {
                 };
                 let fingerprint = fingerprint(&event, &secret);
                 let recorded = store.record(&fingerprint, &event);
-
-                println!("relago: detected {} -> {fingerprint} {recorded:?}", summary(&event));
-
-                if recorded != Recorded::New || event.severity_hint < Severity::High {
+                if recorded == Recorded::Duplicate {
+                    println!("relago: detected {} -> {fingerprint} {recorded:?}", summary(&event));
                     continue;
                 }
                 let id = ProblemId(fingerprint.clone());
-                let modal = legacy_modal(&event);
-                shared_pending.lock().await.push(modal.clone());
-                emitter.crash_detected(modal).await?;
-                store.mark(&id, ProblemState::Notified, now_usec())?;
-                if auto_send {
-                    if let Some(problem) = store.problem(&id) {
-                        let report = micro_report(problem, &SystemInfo::collect(), SendMode::Auto, &report_id(), now_usec());
-                        let sent = sent.clone();
-                        tokio::task::spawn_blocking(move || {
-                            sent.send((fingerprint, report::micro::send(&report))).ok();
-                        });
-                    }
+                let Some(problem) = store.problem(&id) else {
+                    continue;
+                };
+                let now = now_usec();
+                let decision = policy.decide(problem, store.ignores(), now);
+                println!("relago: detected {} -> {fingerprint} {recorded:?}, {decision:?}", summary(&event));
+                let report = (auto_send
+                    && recorded == Recorded::New
+                    && problem.severity >= Severity::High
+                    && !matches!(decision, Decision::Silent(Why::Ignored | Why::Shadow)))
+                .then(|| micro_report(problem, &SystemInfo::collect(), SendMode::Auto, &report_id(), now));
+                if decision == Decision::Notify {
+                    // Pending until an agent confirms it (P2-7).
+                    let modal = Modal {
+                        fingerprint: fingerprint.clone(),
+                        ..legacy_modal(&event)
+                    };
+                    emitter.crash_detected(modal).await?;
+                    store.mark_pending(&id)?;
+                }
+                if let Some(report) = report {
+                    let sent = sent.clone();
+                    tokio::task::spawn_blocking(move || {
+                        sent.send((fingerprint, report::micro::send(&report))).ok();
+                    });
                 }
             }
             Some((fingerprint, result)) = sent_results.recv() => match result {
@@ -199,15 +402,135 @@ pub async fn run() -> anyhow::Result<()> {
                 Err(error) => eprintln!("relago: could not send the micro report of {fingerprint}: {error:#}"),
             },
             _ = flush.tick() => {
+                let now = now_usec();
+                for batch in policy.tick(now) {
+                    let modal = {
+                        let Some(top) = batch.problems.iter().filter_map(|id| store.problem(id)).max_by_key(|problem| problem.severity) else {
+                            continue;
+                        };
+                        batch_modal(top, batch.problems.len())
+                    };
+                    emitter.crash_detected(modal.clone()).await?;
+                    for id in &batch.problems {
+                        if id.0 == modal.fingerprint {
+                            store.mark_pending(id)?;
+                        } else {
+                            store.mark(id, ProblemState::Notified, now)?;
+                        }
+                    }
+                    println!("relago: notified {} problems found while starting ({:?})", batch.problems.len(), batch.audience);
+                }
                 if let Err(error) = store.flush() {
                     eprintln!("relago: could not write the store: {error:#}");
                 }
             }
+            Some(request) = asked.recv() => answer(request, &mut store),
+            _ = hangup.recv() => match store.reload_ignores() {
+                Some(note) => eprintln!("relago: {note}"),
+                None => println!("relago: SIGHUP: {} ignored", store.ignores().ignores.len()),
+            },
             _ = terminate.recv() => {
                 store.flush().context("could not write the store on shutdown")?;
                 println!("relago: stopped");
                 return Ok(());
             }
+        }
+    }
+}
+
+fn batch_modal(problem: &Problem, count: usize) -> Modal {
+    let (exe, unit) = match (&problem.subject, &problem.details) {
+        (Subject::Exe { path, .. }, Details::Coredump(crash)) => {
+            (path.clone(), crash.unit.clone().unwrap_or_default())
+        }
+        (Subject::Exe { path, .. }, _) => (path.clone(), String::new()),
+        (Subject::Unit { name, .. }, _) => (String::new(), name.clone()),
+        (Subject::Kernel, _) => (String::new(), String::new()),
+    };
+    let message = if count == 1 {
+        "A problem was found while the system was starting.".to_owned()
+    } else {
+        format!(
+            "{count} problems were found while the system was starting; this is the most serious."
+        )
+    };
+    Modal {
+        unit,
+        exe,
+        message,
+        fingerprint: problem.fingerprint.clone(),
+    }
+}
+
+fn problem_modal(problem: &Problem) -> Modal {
+    let message = match &problem.details {
+        Details::Coredump(crash) => {
+            format!("Process crashed with a coredump ({}).", crash.signal.name)
+        }
+        Details::OomKill(_) => {
+            "Process was killed because the system ran out of memory.".to_owned()
+        }
+        Details::UnitFailure(failure) => format!("Service failed ({}).", failure.result),
+    };
+    Modal {
+        message,
+        ..batch_modal(problem, 1)
+    }
+}
+
+// Answers a D-Bus client's request.
+fn answer(request: Request, store: &mut JsonStore) {
+    match request {
+        Request::Pending { caller, reply } => {
+            let pending = store
+                .problems()
+                .filter(|problem| problem.pending_delivery && caller.may_see(problem))
+                .map(problem_modal)
+                .collect();
+            reply.send(pending).ok();
+        }
+        Request::Delivered {
+            caller,
+            fingerprint,
+            reply,
+        } => {
+            let id = ProblemId(fingerprint);
+            let visible = store
+                .problem(&id)
+                .is_some_and(|problem| caller.may_see(problem));
+            let result = if visible {
+                store
+                    .mark(&id, ProblemState::Notified, now_usec())
+                    .map_err(|error| error.to_string())
+            } else {
+                Err(format!("no problem {id} of yours"))
+            };
+            reply.send(result).ok();
+        }
+        Request::Ignore {
+            caller,
+            entry,
+            reply,
+        } => {
+            let result = store
+                .ignores_mut()
+                .add(caller, entry)
+                .map_err(|denied| denied.to_string());
+            reply.send(result).ok();
+        }
+        Request::Unignore {
+            caller,
+            entry,
+            reply,
+        } => {
+            let result = store
+                .ignores_mut()
+                .remove(caller, &entry)
+                .map_err(|denied| denied.to_string());
+            reply.send(result).ok();
+        }
+        Request::ListIgnores { caller, reply } => {
+            reply.send(store.ignores().visible_to(caller)).ok();
         }
     }
 }

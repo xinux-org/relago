@@ -30,6 +30,21 @@ pub struct Config {
     pub keys: PathBuf,
     #[config(default = false)]
     pub auto_send: bool,
+    #[config(default = "high")]
+    #[config(layer_attr(arg(long)))]
+    pub notify_min_severity: String,
+    #[config(default = 86400)]
+    #[config(layer_attr(arg(long)))]
+    pub renotify_after_secs: u64,
+    #[config(default = 3)]
+    #[config(layer_attr(arg(long)))]
+    pub rate_limit: u32,
+    #[config(default = 600)]
+    #[config(layer_attr(arg(long)))]
+    pub rate_window_secs: u64,
+    #[config(default = 120)]
+    #[config(layer_attr(arg(long)))]
+    pub boot_grace_secs: u64,
 }
 
 pub type ConfigLayer = <Config as confique::Config>::Layer;
@@ -79,6 +94,12 @@ impl Config {
         set_document_field!(document, config, nix_config);
         set_document_field!(document, config, server);
         set_document_field!(document, config, keys);
+        set_document_field!(document, config, auto_send);
+        set_document_field!(document, config, notify_min_severity);
+        set_document_field!(document, config, renotify_after_secs);
+        set_document_field!(document, config, rate_limit);
+        set_document_field!(document, config, rate_window_secs);
+        set_document_field!(document, config, boot_grace_secs);
 
         fs::write(path, document.to_string())?;
 

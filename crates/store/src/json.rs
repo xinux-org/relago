@@ -10,14 +10,15 @@ use relago_collect::{event_usec, ProblemChange, RawEvent};
 use relago_proto::{ProblemId, Subject};
 
 use crate::fs::{create_dir, entries, is_tmp, sync_dir, write_atomic};
-use crate::model::{Limits, Occurrence, Problem, ProblemState, State, SCHEMA};
+use crate::model::{Ignores, Limits, Occurrence, Problem, ProblemState, State, SCHEMA};
 use crate::{ProblemStore, Recorded};
 
 const PROBLEMS: &str = "problems";
 const CORRUPT: &str = ".corrupt";
 const PROBLEM_FILE: &str = "problem.json";
 const STATE_FILE: &str = "state.json";
-const EMPTY_FILES: &[&str] = &["ignores.json", "consent.json"];
+const IGNORES_FILE: &str = "ignores.json";
+const EMPTY_FILES: &[&str] = &[IGNORES_FILE, "consent.json"];
 
 pub struct JsonStore {
     root: PathBuf,
@@ -30,6 +31,8 @@ pub struct JsonStore {
     removed: BTreeSet<String>,
     state: State,
     state_dirty: bool,
+    ignores: Ignores,
+    ignores_dirty: bool,
 }
 
 impl JsonStore {
@@ -96,7 +99,10 @@ impl JsonStore {
             removed: BTreeSet::new(),
             state,
             state_dirty,
+            ignores: Ignores::default(),
+            ignores_dirty: false,
         };
+        notes.extend(store.reload_ignores());
         notes.extend(
             store
                 .retain(now_usec)
@@ -104,6 +110,28 @@ impl JsonStore {
                 .map(|fingerprint| format!("evicted {fingerprint}")),
         );
         Ok((store, notes))
+    }
+
+    pub fn reload_ignores(&mut self) -> Option<String> {
+        let path = self.root.join(IGNORES_FILE);
+        let read = || -> Result<Ignores> { Ok(serde_json::from_slice(&fs::read(&path)?)?) };
+        match read() {
+            Ok(ignores) => {
+                self.ignores = ignores;
+                None
+            }
+            Err(_) if !path.exists() => {
+                self.ignores = Ignores::default();
+                None
+            }
+            Err(error) => {
+                self.ignores = Ignores::default();
+                Some(format!(
+                    "ignoring {}, which is unreadable: {error:#}",
+                    path.display()
+                ))
+            }
+        }
     }
 
     /// `problems/<fingerprint with ":" replaced by "_">`.
@@ -188,6 +216,7 @@ impl ProblemStore for JsonStore {
                     versions: version.clone().into_iter().collect(),
                     looping: false,
                     last_notified: None,
+                    pending_delivery: false,
                     details: event.details.clone(),
                     occurrences: vec![occurrence(1)],
                     server_ref: None,
@@ -257,12 +286,31 @@ impl ProblemStore for JsonStore {
         let Some(problem) = self.problems.get_mut(&id.0) else {
             bail!("no problem {id}");
         };
-        problem.state = state;
         if state == ProblemState::Notified {
             problem.last_notified = Some(at);
+            problem.pending_delivery = false;
+            if problem.state == ProblemState::New {
+                problem.state = state;
+            }
+        } else {
+            problem.state = state;
         }
         self.dirty.insert(id.0.clone());
         Ok(())
+    }
+
+    fn mark_pending(&mut self, id: &ProblemId) -> Result<()> {
+        let Some(problem) = self.problems.get_mut(&id.0) else {
+            bail!("no problem {id}");
+        };
+        problem.pending_delivery = true;
+        self.dirty.insert(id.0.clone());
+        Ok(())
+    }
+
+    fn ignores_mut(&mut self) -> &mut Ignores {
+        self.ignores_dirty = true;
+        &mut self.ignores
     }
 
     fn problem(&self, id: &ProblemId) -> Option<&Problem> {
@@ -271,6 +319,10 @@ impl ProblemStore for JsonStore {
 
     fn problems(&self) -> impl Iterator<Item = &Problem> {
         self.problems.values()
+    }
+
+    fn ignores(&self) -> &Ignores {
+        &self.ignores
     }
 
     fn state(&self) -> &State {
@@ -309,7 +361,11 @@ impl ProblemStore for JsonStore {
     }
 
     fn flush(&mut self) -> Result<()> {
-        if self.dirty.is_empty() && self.removed.is_empty() && !self.state_dirty {
+        if self.dirty.is_empty()
+            && self.removed.is_empty()
+            && !self.state_dirty
+            && !self.ignores_dirty
+        {
             return Ok(());
         }
         for fingerprint in self.dirty.clone() {
@@ -332,6 +388,18 @@ impl ProblemStore for JsonStore {
             self.removed.remove(&fingerprint);
         }
         sync_dir(&self.root.join(PROBLEMS))?;
+        if self.ignores_dirty {
+            let ignores = Ignores {
+                schema: SCHEMA,
+                ..self.ignores.clone()
+            };
+            write_atomic(
+                &self.root.join(IGNORES_FILE),
+                &serde_json::to_vec_pretty(&ignores)?,
+            )
+            .context("could not write the ignores")?;
+            self.ignores_dirty = false;
+        }
         for name in EMPTY_FILES {
             let path = self.root.join(name);
             if !path.exists() {

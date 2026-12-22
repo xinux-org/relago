@@ -31,6 +31,10 @@ pub struct Problem {
     /// CRASH-2: the problem keeps recurring.
     pub looping: bool,
     pub last_notified: Option<u64>,
+    // Notified, but no session has confirmed it yet (P2-7; RFC 0001 §6.3,
+    // Delivery): `last_notified` is set at delivery.
+    #[serde(default)]
+    pub pending_delivery: bool,
     /// Of the latest occurrence (S4).
     pub details: Details,
     /// Newest last; at most `Limits::occurrences`.
@@ -156,7 +160,161 @@ impl State {
     }
 }
 
-/// Retention limits become configuration keys
+// `ignores.json`: problems that are recorded but never Notified
+// An entry with a `uid` is that user's and covers only their
+// problems; one without is the admins' and covers everyone's. 
+// The daemon writes it, on requests over D-Bus, and reads it again on
+// SIGHUP, for edits by hand.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ignores {
+    pub schema: u32,
+    #[serde(default)]
+    pub ignores: Vec<IgnoreEntry>,
+}
+
+// `{"package": "firefox", "uid": 1000}`, `{"fingerprint": "fp_v1:…"}`, …
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IgnoreEntry {
+    #[serde(flatten)]
+    pub what: Ignore,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uid: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Ignore {
+    Fingerprint(String),
+    Package(String),
+    Unit(String),
+}
+
+impl Ignores {
+    #[must_use]
+    pub fn covers(&self, problem: &Problem) -> bool {
+        let owner = match problem.owner {
+            Owner::User { uid } => Some(uid),
+            Owner::System => None,
+        };
+        let package = match &problem.subject {
+            Subject::Exe {
+                package: Some(package),
+                ..
+            } => Some(package.name.as_str()),
+            _ => None,
+        };
+        let unit = match (&problem.subject, &problem.details) {
+            (Subject::Unit { name, .. }, _) => Some(name.as_str()),
+            (_, Details::Coredump(crash)) => crash.unit.as_deref(),
+            _ => None,
+        };
+        self.ignores
+            .iter()
+            .filter(|entry| entry.uid.is_none() || entry.uid == owner)
+            .any(|entry| match &entry.what {
+                Ignore::Fingerprint(fingerprint) => *fingerprint == problem.fingerprint,
+                Ignore::Package(name) => package == Some(name.as_str()),
+                Ignore::Unit(name) => unit == Some(name.as_str()),
+            })
+    }
+
+    // The entries `caller` sees: their own and the admins'; admins see all.
+    #[must_use]
+    pub fn visible_to(&self, caller: Caller) -> Vec<IgnoreEntry> {
+        self.ignores
+            .iter()
+            .filter(|entry| caller.admin || entry.uid.is_none() || entry.uid == Some(caller.uid))
+            .cloned()
+            .collect()
+    }
+
+    // Adds `entry` for `caller`. Returns whether it was new.
+    pub fn add(&mut self, caller: Caller, entry: IgnoreEntry) -> Result<bool, Denied> {
+        caller.may_manage(&entry)?;
+        if self.ignores.contains(&entry) {
+            return Ok(false);
+        }
+        self.ignores.push(entry);
+        Ok(true)
+    }
+
+    // Removes `entry` for `caller`. Returns whether it was there.
+    pub fn remove(&mut self, caller: Caller, entry: &IgnoreEntry) -> Result<bool, Denied> {
+        caller.may_manage(entry)?;
+        let before = self.ignores.len();
+        self.ignores.retain(|kept| kept != entry);
+        Ok(self.ignores.len() != before)
+    }
+}
+
+// Who asks, over D-Bus (ADR 0003): a user, and whether they are an admin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Caller {
+    pub uid: u32,
+    pub admin: bool,
+}
+
+// A request the caller may not make.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Denied(pub String);
+
+impl std::fmt::Display for Denied {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Denied {}
+
+impl Caller {
+    // An admin is root or a member of `wheel` (ADR 0003), from the contents
+    // of /etc/passwd and /etc/group.
+    #[must_use]
+    pub fn from_accounts(uid: u32, passwd: &str, group: &str) -> Self {
+        let name = passwd.lines().find_map(|line| {
+            let mut fields = line.split(':');
+            let name = fields.next()?;
+            (fields.nth(1)?.parse::<u32>().ok()? == uid).then_some(name)
+        });
+        let wheel = group.lines().find_map(|line| {
+            let mut fields = line.split(':');
+            (fields.next()? == "wheel").then(|| fields.nth(2).unwrap_or_default())
+        });
+        let in_wheel = match (name, wheel) {
+            (Some(name), Some(members)) => members.split(',').any(|member| member == name),
+            _ => false,
+        };
+        Self {
+            uid,
+            admin: uid == 0 || in_wheel,
+        }
+    }
+
+    // Whether this caller sees `problem`: their own, and system problems if
+    // they are an admin (ADR 0003).
+    #[must_use]
+    pub const fn may_see(self, problem: &Problem) -> bool {
+        match problem.owner {
+            Owner::User { uid } => uid == self.uid,
+            Owner::System => self.admin,
+        }
+    }
+
+    fn may_manage(self, entry: &IgnoreEntry) -> Result<(), Denied> {
+        match entry.uid {
+            Some(uid) if uid == self.uid || self.admin => Ok(()),
+            None if self.admin => Ok(()),
+            Some(_) => Err(Denied(
+                "only that user or an admin may change their ignores".to_owned(),
+            )),
+            None => Err(Denied(
+                "only an admin may change ignores for everyone".to_owned(),
+            )),
+        }
+    }
+}
+
+// Retention limits become configuration keys
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
     pub occurrences: usize,

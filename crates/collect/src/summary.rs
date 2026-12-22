@@ -103,5 +103,10 @@ pub fn legacy_modal(event: &RawEvent) -> Modal {
         }
         Details::UnitFailure(failure) => format!("Service failed ({}).", failure.result),
     };
-    Modal { unit, exe, message }
+    Modal {
+        unit,
+        exe,
+        message,
+        fingerprint: String::new(),
+    }
 }

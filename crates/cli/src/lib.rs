@@ -61,6 +61,15 @@ pub fn run() -> anyhow::Result<()> {
         )
         .subcommand(Command::new("gui").about("Run notification-report"))
         .subcommand(Command::new("problems").about("List the problems the daemon has stored"))
+        .subcommand(ignore_command(
+            "ignore",
+            "Stop notifications for a problem, a package or a unit",
+        ))
+        .subcommand(ignore_command(
+            "unignore",
+            "Notify again what `relago ignore` stopped",
+        ))
+        .subcommand(Command::new("ignores").about("List the ignore entries you see"))
         .subcommand(
             Command::new("clean")
                 .about("Remove the stored problems and the daemon's state, for debugging")
@@ -162,6 +171,10 @@ pub fn run() -> anyhow::Result<()> {
 
     if let Some(("gui", _)) = matches.subcommand() {
         return run_agent();
+    }
+    // The ignore commands only talk to the daemon over D-Bus.
+    if let Some((name @ ("ignore" | "unignore" | "ignores"), sub_matches)) = matches.subcommand() {
+        return run_ignores(name, sub_matches);
     }
 
     // `detect` is for anyone who can read the journal, so it needs neither
@@ -280,6 +293,7 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
                     .get_one::<String>("message")
                     .cloned()
                     .unwrap_or_else(|| "A crash was detected.".to_owned()),
+                fingerprint: String::new(),
             };
             gui::start_gui(modal);
             Ok(())
@@ -395,6 +409,69 @@ fn run_agent() -> anyhow::Result<()> {
             .await
             .context("failed to start dbus listener")?;
         std::future::pending::<()>().await;
+        Ok(())
+    })
+}
+
+fn ignore_command(name: &'static str, about: &'static str) -> Command {
+    Command::new(name)
+        .about(about)
+        .arg(
+            Arg::new("what")
+                .required(true)
+                .value_name("WHAT")
+                .help("A fingerprint (fp_v1:…), package:NAME or unit:NAME"),
+        )
+        .arg(
+            Arg::new("everyone")
+                .long("everyone")
+                .action(ArgAction::SetTrue)
+                .help("For everyone's problems, not only yours (admins only)"),
+        )
+}
+
+/// `relago ignore`, `unignore` and `ignores`, through the daemon.
+fn run_ignores(name: &str, sub_matches: &ArgMatches) -> anyhow::Result<()> {
+    let runtime = tokio::runtime::Runtime::new()?;
+    runtime.block_on(async {
+        let daemon = gui::daemon().await.context("could not reach the daemon")?;
+        if name == "ignores" {
+            for (kind, value, everyone) in daemon.list_ignores().await? {
+                println!(
+                    "{kind}:{value}{}",
+                    if everyone { "  (everyone)" } else { "" }
+                );
+            }
+            return Ok(());
+        }
+        let what = sub_matches
+            .get_one::<String>("what")
+            .map(String::as_str)
+            .unwrap_or_default();
+        let (kind, value) = if what.starts_with("fp_v1:") {
+            ("fingerprint", what)
+        } else if let Some(package) = what.strip_prefix("package:") {
+            ("package", package)
+        } else if let Some(unit) = what.strip_prefix("unit:") {
+            ("unit", unit)
+        } else {
+            anyhow::bail!("{what}: expected a fingerprint (fp_v1:…), package:NAME or unit:NAME");
+        };
+        let everyone = sub_matches.get_flag("everyone");
+        let changed = if name == "ignore" {
+            daemon.ignore(kind, value, everyone).await?
+        } else {
+            daemon.unignore(kind, value, everyone).await?
+        };
+        println!(
+            "{what}: {}",
+            match (name, changed) {
+                ("ignore", true) => "ignored",
+                ("ignore", false) => "already ignored",
+                (_, true) => "no longer ignored",
+                (_, false) => "was not ignored",
+            }
+        );
         Ok(())
     })
 }

@@ -5,6 +5,7 @@ mod fs;
 mod json;
 pub mod micro;
 mod model;
+pub mod policy;
 
 use anyhow::Result;
 use relago_collect::{ProblemChange, RawEvent};
@@ -12,7 +13,8 @@ use relago_proto::ProblemId;
 
 pub use json::{clean, read_problems, JsonStore};
 pub use model::{
-    Boot, DetectorState, Limits, Occurrence, Problem, ProblemState, Restore, State, SCHEMA,
+    Boot, Caller, Denied, DetectorState, Ignore, IgnoreEntry, Ignores, Limits, Occurrence, Problem,
+    ProblemState, Restore, State, SCHEMA,
 };
 
 /// What `record` did with an event.
@@ -37,8 +39,15 @@ pub trait ProblemStore {
     fn resolve(&mut self, id: &ProblemId) -> Result<()>;
     /// The policy's decisions: notified at `at`, reported, ignored, …
     fn mark(&mut self, id: &ProblemId, state: ProblemState, at: u64) -> Result<()>;
+    /// Notified, waiting for a session to confirm it. `mark` with
+    /// `Notified` is the confirmation.
+    fn mark_pending(&mut self, id: &ProblemId) -> Result<()>;
+    /// The ignore list, to be written on the next flush.
+    fn ignores_mut(&mut self) -> &mut Ignores;
     fn problem(&self, id: &ProblemId) -> Option<&Problem>;
     fn problems(&self) -> impl Iterator<Item = &Problem>;
+    /// The ignore list (`ignores.json`).
+    fn ignores(&self) -> &Ignores;
     fn state(&self) -> &State;
     /// The state, to be written on the next flush.
     fn state_mut(&mut self) -> &mut State;

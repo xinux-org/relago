@@ -51,6 +51,11 @@ let
     nix_config = cfg.nix-config;
     server = cfg.server;
     auto_send = cfg.auto-send;
+    notify_min_severity = cfg.notify-min-severity;
+    renotify_after_secs = cfg.notifications.renotify-after;
+    rate_limit = cfg.notifications.rate-limit;
+    rate_window_secs = cfg.notifications.rate-window;
+    boot_grace_secs = cfg.notifications.boot-grace;
   };
 
   # Systemd services
@@ -269,6 +274,46 @@ in
         default = "https://relago.support.xinux.uz";
         example = "https://relago.support.xinux.uz";
         description = "Relago-daemon server";
+      };
+
+      notify-min-severity = mkOption {
+        type = types.enum [
+          "info"
+          "low"
+          "high"
+          "critical"
+        ];
+        default = "high";
+        description = ''
+          The lowest severity that is notified (ADR 0005). Lower ones are
+          recorded and listed by `relago problems`, without a notification.
+        '';
+      };
+
+      notifications = {
+        renotify-after = mkOption {
+          type = types.ints.positive;
+          default = 86400;
+          description = "Seconds before a problem is notified again (RFC 0001 §6.3).";
+        };
+        rate-limit = mkOption {
+          type = types.ints.positive;
+          default = 3;
+          description = "At most this many notifications per user in `rate-window` seconds.";
+        };
+        rate-window = mkOption {
+          type = types.ints.positive;
+          default = 600;
+          description = "The window of `rate-limit`, in seconds.";
+        };
+        boot-grace = mkOption {
+          type = types.ints.unsigned;
+          default = 120;
+          description = ''
+            Seconds after the daemon's first start in a boot during which
+            problems are held, then notified together.
+          '';
+        };
       };
 
       auto-send = mkOption {

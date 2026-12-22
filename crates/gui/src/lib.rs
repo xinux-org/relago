@@ -29,8 +29,38 @@ pub trait DaemonService {
     // crash_detected async or sync ??
     #[zbus(signal)]
     async fn crash_detected(&self, modal: Modal) -> zbus::Result<()>;
-    async fn pop_crash(&self) -> zbus::Result<Option<Modal>>;
-    async fn has_pending(&self) -> zbus::Result<bool>;
+    async fn pending_notifications(&self) -> zbus::Result<Vec<Modal>>;
+    async fn mark_delivered(&self, fingerprint: &str) -> zbus::Result<()>;
+    async fn ignore(&self, kind: &str, value: &str, everyone: bool) -> zbus::Result<bool>;
+    async fn unignore(&self, kind: &str, value: &str, everyone: bool) -> zbus::Result<bool>;
+    async fn list_ignores(&self) -> zbus::Result<Vec<(String, String, bool)>>;
+}
+
+// The daemon's interface on the bus `RELAGO_DBUS` names.
+pub async fn daemon() -> anyhow::Result<DaemonServiceProxy<'static>> {
+    let conn = match Bus::from_env()? {
+        Bus::System => Connection::system().await?,
+        Bus::Session => Connection::session().await?,
+    };
+    Ok(DaemonServiceProxy::new(&conn).await?)
+}
+
+async fn show(proxy: &DaemonServiceProxy<'_>, modal: &Modal) {
+    println!("Showing a problem in unit: {}", modal.unit);
+    if let Err(e) = Notification::new()
+        .summary(&t!("notification-crash-detected"))
+        .body(&modal.message)
+        .icon("dialog-error")
+        .show()
+    {
+        eprintln!("Failed to show notification: {e}");
+    }
+    reporter(modal);
+    if !modal.fingerprint.is_empty() {
+        if let Err(e) = proxy.mark_delivered(&modal.fingerprint).await {
+            eprintln!("Failed to confirm delivery of {}: {e}", modal.fingerprint);
+        }
+    }
 }
 
 pub async fn start_listener() -> anyhow::Result<()> {
@@ -48,24 +78,18 @@ pub async fn start_listener() -> anyhow::Result<()> {
         .map_or_else(|_| "nobody yet".to_owned(), |owner| owner.to_string());
     println!("Agent is idling on the {bus} bus; org.relago.DaemonService is owned by {owner}");
 
+    match proxy.pending_notifications().await {
+        Ok(pending) => {
+            for modal in &pending {
+                show(&proxy, modal).await;
+            }
+        }
+        Err(e) => eprintln!("No pending notifications fetched: {e}"),
+    }
+
     while let Some(signal) = stream.next().await {
         match signal.args() {
-            Ok(args) => {
-                println!("Signal received! args: {args:?}");
-                let modal_data = args.modal;
-                println!("Signal received! Crash in unit: {}", modal_data.unit);
-
-                if let Err(e) = Notification::new()
-                    .summary(&t!("notification-crash-detected"))
-                    .body(&modal_data.message)
-                    .icon("dialog-error")
-                    .show()
-                {
-                    eprintln!("Failed to show notification: {e}");
-                }
-
-                reporter(&modal_data);
-            }
+            Ok(args) => show(&proxy, &args.modal).await,
             Err(e) => eprintln!("Failed to parse signal arguments: {e}"),
         }
     }
