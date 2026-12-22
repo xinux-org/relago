@@ -1,0 +1,28 @@
+# Which recordings each detector must report (positive) or ignore (negative).
+# Each name is a directory here holding one `input.export`; a recording can
+# serve several detectors.
+
+[CRASH-1]
+positive = ["segfault-debug", "segfault-stripped", "abort", "rust-panic-abort",
+            "segfault-user", "segfault-user-service"]
+negative = ["py-zerodivision", "fail-then-recover", "clean-system-unit"]
+
+[CRASH-2]
+positive = ["segfault-restart"]
+negative = ["segfault-debug", "fail-then-recover"]
+
+[SVC-1]
+positive = ["py-zerodivision", "fail-then-recover", "segfault-restart"]
+negative = ["clean-system-unit", "segfault-user-service"]
+
+[SVC-2]
+positive = ["segfault-user-service"]
+negative = ["clean-user-unit", "py-zerodivision"]
+
+[MEM-1]
+positive = ["mem-oomd"]
+negative = ["mem-kernel-oom", "py-memory"]
+
+[MEM-2]
+positive = ["mem-kernel-oom"]
+negative = ["mem-oomd", "py-memory", "java-outofmemory"]

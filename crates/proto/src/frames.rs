@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn skips_crash_handling_at_the_top_and_start_up_anywhere() {
-        // CRASH-1/abort, as recorded.
+        // The abort fixture, as recorded.
         let frames = [
             frame(Some("__pthread_kill_implementation"), Some("libc.so.6")),
             frame(Some("raise"), Some("libc.so.6")),

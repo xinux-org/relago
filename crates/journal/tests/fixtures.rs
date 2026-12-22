@@ -15,15 +15,11 @@ fn subdirs(path: &Path) -> io::Result<Vec<PathBuf>> {
     Ok(paths.into_iter().filter(|path| path.is_dir()).collect())
 }
 
-// `<detector>/<scenario>/input.export` for every recorded scenario.
+// `<scenario>/input.export` for every recorded scenario.
 fn fixtures() -> io::Result<Vec<PathBuf>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../collect/tests/fixtures");
     let mut paths = subdirs(&root)?
-        .iter()
-        .map(|d| subdirs(d))
-        .collect::<io::Result<Vec<_>>>()?
         .into_iter()
-        .flatten()
         .map(|s| s.join("input.export"))
         .collect::<Vec<_>>();
     paths.sort();

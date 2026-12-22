@@ -4,34 +4,6 @@ SD_MESSAGE_UNIT_OUT_OF_MEMORY = "fe6faa94e7774663a0da52717891d8ef"
 SD_MESSAGE_UNIT_OOMD_KILL = "d989611b15e44c9dbf31e3c81256e4ed"
 SD_MESSAGE_UNIT_SUCCESS = "7ad2d189f7e94e70a38c781354912448"
 
-FIXTURES = {
-    "CRASH-1": {
-        "positive": ["segfault-debug", "segfault-stripped", "abort", "rust-panic-abort",
-                     "segfault-user", "segfault-user-service"],
-        "negative": ["py-zerodivision", "fail-then-recover", "clean-system-unit"],
-    },
-    "CRASH-2": {
-        "positive": ["segfault-restart"],
-        "negative": ["segfault-debug", "fail-then-recover"],
-    },
-    "SVC-1": {
-        "positive": ["py-zerodivision", "fail-then-recover", "segfault-restart"],
-        "negative": ["clean-system-unit", "segfault-user-service"],
-    },
-    "SVC-2": {
-        "positive": ["segfault-user-service"],
-        "negative": ["clean-user-unit", "py-zerodivision"],
-    },
-    "MEM-1": {
-        "positive": ["mem-oomd"],
-        "negative": ["mem-kernel-oom", "py-memory"],
-    },
-    "MEM-2": {
-        "positive": ["mem-kernel-oom"],
-        "negative": ["mem-oomd", "py-memory", "java-outofmemory"],
-    },
-}
-
 RAW = "/tmp/raw"
 OUT = "/tmp/fixtures"
 
@@ -161,10 +133,11 @@ TRUE = "/run/current-system/sw/bin/true"
 record("clean-system-unit", f"systemd-run --wait --unit=fixture-clean {TRUE}")
 record("clean-user-unit", f"systemd-run --user -M crash-user@ --wait --unit=fixture-clean {TRUE}")
 
-# Lay the recordings out per detector; one recording can serve several.
-for detector, groups in FIXTURES.items():
-    for scenario in groups["positive"] + groups["negative"]:
-        target = f"{OUT}/{detector}/{scenario}"
-        machine.succeed(f"mkdir -p {target} && cp {RAW}/{scenario}.export {target}/input.export")
+# One directory per recording. Which detectors use each one is in
+# crates/collect/tests/fixtures/detectors.toml.
+machine.succeed(
+    f"for f in {RAW}/*.export; do n=$(basename $f .export);"
+    f" mkdir -p {OUT}/$n && cp $f {OUT}/$n/input.export; done"
+)
 
 machine.copy_from_vm(OUT)
