@@ -10,7 +10,7 @@ use std::time::{Duration, Instant, UNIX_EPOCH};
 use anyhow::{Context, Result};
 use relago_collect::bench::{FakeClock, FakeJournal, BENCH_BOOT_ID};
 use relago_collect::detectors::{Make, ALL};
-use relago_collect::runner::{follow, Runner, Source, Ticks};
+use relago_collect::runner::{follow, Checkpoint, Followed, Runner, Source, Ticks};
 use relago_collect::summary::{legacy_modal, summary};
 use relago_collect::{Ctx, Descriptor, Detector, DetectorInput, DetectorOutput, RawEvent, Roots};
 use relago_journal::{export, Entry};
@@ -57,8 +57,10 @@ fn run(makes: &[Make], entries: Vec<Entry>) -> Result<(Runner, Vec<RawEvent>)> {
         clock,
     };
     let mut events = Vec::new();
-    follow(&mut source, &mut runner, Ticks::WhenIdle, |event| {
-        events.push(event);
+    follow(&mut source, &mut runner, Ticks::WhenIdle, |followed| {
+        if let Followed::Event(event) = followed {
+            events.push(*event);
+        }
     })?;
     Ok((runner, events))
 }
@@ -227,5 +229,148 @@ fn events_become_the_old_signal() -> Result<()> {
         .exe
         .ends_with("-xinux-case-segfault-debug-0.1.0/bin/main"));
     assert_eq!(modal.message, "Process crashed with a coredump (SIGSEGV).");
+    Ok(())
+}
+
+fn runner(makes: &[Make], clock: &FakeClock) -> Runner {
+    Runner::new(makes, || {
+        Ctx::new(
+            Box::new(clock.clone()),
+            Box::new(FakeJournal::default()),
+            Roots::under(Path::new("/nonexistent")),
+            BENCH_BOOT_ID.to_owned(),
+        )
+    })
+}
+
+fn feed(runner: &mut Runner, clock: &FakeClock, entries: &[Entry]) -> Vec<RawEvent> {
+    entries
+        .iter()
+        .flat_map(|entry| {
+            clock.advance_to(
+                UNIX_EPOCH
+                    .checked_add(Duration::from_micros(entry.realtime_usec))
+                    .unwrap_or(UNIX_EPOCH),
+            );
+            runner.entry(entry)
+        })
+        .collect()
+}
+
+fn settle(runner: &mut Runner, clock: &FakeClock) -> Vec<RawEvent> {
+    clock.advance(common::SETTLE);
+    runner.tick()
+}
+
+#[test]
+fn resuming_from_any_checkpoint_changes_nothing() -> Result<()> {
+    let mut failures = Vec::new();
+    for recording in common::recordings()? {
+        let entries = self::recording(&recording.input())?;
+        let clock = FakeClock::new(UNIX_EPOCH);
+        let mut whole = runner(ALL, &clock);
+        let mut expected = feed(&mut whole, &clock, &entries);
+        expected.extend(settle(&mut whole, &clock));
+
+        for split in 1..entries.len() {
+            let (before, after) = entries.split_at(split);
+            let clock = FakeClock::new(UNIX_EPOCH);
+            let mut first = runner(ALL, &clock);
+            let mut events = feed(&mut first, &clock, before);
+            let checkpoint = first.checkpoint().context("no checkpoint after entries")?;
+
+            let mut second = runner(ALL, &clock);
+            for saved in checkpoint.detectors {
+                anyhow::ensure!(
+                    second.restore(&saved.id, saved.state),
+                    "no detector {}",
+                    saved.id
+                );
+            }
+            anyhow::ensure!(
+                Some(checkpoint.cursor.as_str())
+                    == before.last().map(|entry| entry.cursor.as_str()),
+                "checkpoint is not at the last entry"
+            );
+            events.extend(feed(&mut second, &clock, after));
+            events.extend(settle(&mut second, &clock));
+            if events != expected {
+                failures.push(format!("{} split after entry {split}", recording.name));
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} failures:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    Ok(())
+}
+
+#[test]
+fn follow_checkpoints_after_the_events_it_covers() -> Result<()> {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/segfault-debug/input.export");
+    let entries = recording(&path)?;
+    let clock = FakeClock::new(UNIX_EPOCH);
+    let mut runner = runner(ALL, &clock);
+    let mut source = Recording {
+        entries: entries.clone().into_iter(),
+        clock,
+    };
+    let mut followed = Vec::new();
+    follow(&mut source, &mut runner, Ticks::WhenIdle, |item| {
+        followed.push(item);
+    })?;
+
+    let checkpoints: Vec<&Checkpoint> = followed
+        .iter()
+        .filter_map(|item| match item {
+            Followed::Checkpoint(checkpoint) => Some(checkpoint),
+            Followed::Event(_) => None,
+        })
+        .collect();
+    let [checkpoint] = checkpoints.as_slice() else {
+        anyhow::bail!("expected one checkpoint, got {}", checkpoints.len());
+    };
+    assert_eq!(
+        Some(checkpoint.cursor.as_str()),
+        entries.last().map(|entry| entry.cursor.as_str())
+    );
+    // The crash comes before the checkpoint that covers its entry.
+    assert!(matches!(followed.first(), Some(Followed::Event(_))));
+    assert!(matches!(followed.last(), Some(Followed::Checkpoint(_))));
+    Ok(())
+}
+
+#[test]
+fn a_failure_pending_at_the_checkpoint_is_in_its_state() -> Result<()> {
+    // fail-then-recover, stopped right after the failure: SVC-1's pending
+    // check is in the checkpoint, so the recovery after the restart is seen.
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fail-then-recover/input.export");
+    let entries = recording(&path)?;
+    let failure = entries
+        .iter()
+        .position(|entry| entry.get_str("UNIT_RESULT") == Some("exit-code"))
+        .context("no failure")?;
+    let (before, _) = entries.split_at(failure.saturating_add(1));
+    let clock = FakeClock::new(UNIX_EPOCH);
+    let mut first = runner(ALL, &clock);
+    feed(&mut first, &clock, before);
+    let checkpoint = first.checkpoint().context("no checkpoint")?;
+    let svc = checkpoint
+        .detectors
+        .iter()
+        .find(|saved| saved.id == "SVC-1")
+        .context("no SVC-1 state")?;
+    assert!(
+        svc.state
+            .pointer("/units/xinux-case-fail-then-recover.service/pending")
+            .is_some(),
+        "{}",
+        svc.state
+    );
     Ok(())
 }

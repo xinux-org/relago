@@ -1,10 +1,11 @@
 // Runs every detector over a stream of journal entries
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::{Context as _, Result};
 use relago_journal::Entry;
+use serde_json::Value;
 
 use crate::detectors::Make;
 use crate::fields::Fields;
@@ -26,6 +27,25 @@ struct Slot {
 
 pub struct Runner {
     slots: Vec<Slot>,
+    // The last entry every detector has finished.
+    cursor: Option<String>,
+}
+
+// Where the runner is: the last entry finished, and every detector's state
+// after it, taken together so they always agree. The daemon saves it after
+// the problems of the events before it, and resumes from it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Checkpoint {
+    pub cursor: String,
+    pub detectors: Vec<SavedState>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SavedState {
+    pub id: String,
+    // The detector's `state_version`.
+    pub schema: u32,
+    pub state: Value,
 }
 
 impl Runner {
@@ -40,6 +60,7 @@ impl Runner {
                     disabled: false,
                 })
                 .collect(),
+            cursor: None,
         }
     }
 
@@ -56,13 +77,58 @@ impl Runner {
         if entry.optional::<MessageId>("MESSAGE_ID").ok().flatten() == Some(SD_MESSAGE_SHUTDOWN) {
             self.window(WindowId::SHUTDOWN, true);
         }
-        self.each(|detector, ctx| {
+        let events = self.each(|detector, ctx| {
             if detector.descriptor().wants(entry) {
                 detector.on_input(DetectorInput::Entry(entry), ctx)
             } else {
                 Vec::new()
             }
-        })
+        });
+        self.cursor = Some(entry.cursor.clone());
+        events
+    }
+
+    // The checkpoint after the last entry, if there was one.
+    #[must_use]
+    pub fn checkpoint(&self) -> Option<Checkpoint> {
+        let cursor = self.cursor.clone()?;
+        let detectors = self
+            .slots
+            .iter()
+            .filter(|slot| !slot.ctx.saved_state().is_null())
+            .map(|slot| SavedState {
+                id: slot.detector.descriptor().id.to_string(),
+                schema: slot.detector.descriptor().state_version,
+                state: slot.ctx.saved_state().clone(),
+            })
+            .collect();
+        Some(Checkpoint { cursor, detectors })
+    }
+
+    // Each detector's ID and `state_version`, to check saved states against.
+    #[must_use]
+    pub fn state_versions(&self) -> Vec<(String, u32)> {
+        self.slots
+            .iter()
+            .map(|slot| {
+                let descriptor = slot.detector.descriptor();
+                (descriptor.id.to_string(), descriptor.state_version)
+            })
+            .collect()
+    }
+
+    // Gives detector `id` the state saved by an earlier run. Returns whether
+    // there is such a detector.
+    pub fn restore(&mut self, id: &str, state: Value) -> bool {
+        let Some(slot) = self
+            .slots
+            .iter_mut()
+            .find(|slot| slot.detector.descriptor().id.as_str() == id)
+        else {
+            return false;
+        };
+        slot.ctx.restore_state(state);
+        true
     }
 
     // Lets every detector handle its timeouts.
@@ -138,44 +204,80 @@ pub trait Source {
 // How `follow` ticks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Ticks {
-    // When idle, and every `TICK` while busy: following new entries.
+    // When idle, and every `TICK` while busy with fresh entries: following
+    // the journal. While catching up on old entries (after a restart), busy
+    // ticks would fire timeouts against the real clock before the entries
+    // that settle them, such as SVC-1's recovery.
     Live,
-    // Only when idle: replaying old entries, whose timeouts must not fire
-    // against the real clock before the replay reaches them.
+    // Only when idle: replaying a recording or a whole boot.
     WhenIdle,
+}
+
+// An entry is fresh if written this recently.
+const FRESH: Duration = Duration::from_secs(5);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Followed {
+    Event(Box<RawEvent>),
+    Checkpoint(Checkpoint),
 }
 
 pub fn follow(
     source: &mut impl Source,
     runner: &mut Runner,
     ticks: Ticks,
-    mut emit: impl FnMut(RawEvent),
+    mut emit: impl FnMut(Followed),
 ) -> Result<()> {
     let mut last_tick = Instant::now();
+    let mut last_checkpoint = Instant::now();
+    let mut saved: Option<Checkpoint> = None;
+    let mut checkpoint = |runner: &Runner, emit: &mut dyn FnMut(Followed)| {
+        let current = runner.checkpoint();
+        if current.is_some() && current != saved {
+            saved.clone_from(&current);
+            current
+                .map(Followed::Checkpoint)
+                .into_iter()
+                .for_each(&mut *emit);
+        }
+    };
     loop {
-        let events = match source.next().context("could not read the journal")? {
-            Some(entry) if ticks == Ticks::Live && last_tick.elapsed() >= TICK => {
-                last_tick = Instant::now();
-                let mut events = runner.tick();
-                events.extend(runner.entry(&entry));
-                events
+        let Some(entry) = source.next().context("could not read the journal")? else {
+            let more = source
+                .wait(TICK)
+                .context("could not wait for the journal")?;
+            last_tick = Instant::now();
+            hand_on(runner.tick(), &mut emit);
+            last_checkpoint = Instant::now();
+            checkpoint(runner, &mut emit);
+            if !more {
+                return Ok(());
             }
-            Some(entry) => runner.entry(&entry),
-            None => {
-                let more = source
-                    .wait(TICK)
-                    .context("could not wait for the journal")?;
-                last_tick = Instant::now();
-                let events = runner.tick();
-                if !more {
-                    events.into_iter().for_each(&mut emit);
-                    return Ok(());
-                }
-                events
-            }
+            continue;
         };
-        events.into_iter().for_each(&mut emit);
+        if ticks == Ticks::Live && last_tick.elapsed() >= TICK && is_fresh(&entry) {
+            last_tick = Instant::now();
+            hand_on(runner.tick(), &mut emit);
+        }
+        hand_on(runner.entry(&entry), &mut emit);
+        if last_checkpoint.elapsed() >= TICK {
+            last_checkpoint = Instant::now();
+            checkpoint(runner, &mut emit);
+        }
     }
+}
+
+fn hand_on(events: Vec<RawEvent>, emit: &mut impl FnMut(Followed)) {
+    events
+        .into_iter()
+        .map(|event| Followed::Event(Box::new(event)))
+        .for_each(emit);
+}
+
+fn is_fresh(entry: &Entry) -> bool {
+    let now = crate::event_usec(SystemTime::now());
+    let fresh = u64::try_from(FRESH.as_micros()).unwrap_or(u64::MAX);
+    entry.realtime_usec.saturating_add(fresh) >= now
 }
 
 // The current boot's ID, as the journal writes it (32 hex digits).
@@ -198,22 +300,26 @@ pub mod live {
     use crate::{Ctx, LiveJournal, Roots, SystemClock};
 
     // Where to start reading.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
     pub enum Start {
         // New entries only.
         Tail,
         // The current boot from its first entry, then new entries.
         Boot,
+        // After the entry at this cursor: where an earlier run stopped (P2-5).
+        Cursor(String),
     }
 
     pub struct LiveSource {
         journal: Journal,
         // With `Start::Boot`, entries of other boots are skipped.
         boot_id: Option<String>,
+        // The first entry after a cursor, read while skipping the cursor's own.
+        first: Option<Entry>,
     }
 
     impl LiveSource {
-        pub fn open(runner: &Runner, start: Start, boot_id: &str) -> Result<Self> {
+        pub fn open(runner: &Runner, start: &Start, boot_id: &str) -> Result<Self> {
             let mut journal = Journal::open()?;
             for (index, group) in runner.match_groups().iter().enumerate() {
                 if index > 0 {
@@ -223,22 +329,33 @@ pub mod live {
                     journal.add_match(&m.field, &m.value)?;
                 }
             }
+            let mut first = None;
             match start {
                 Start::Tail => {
                     journal.seek(Seek::Tail)?;
                     journal.previous_entry()?;
                 }
                 Start::Boot => journal.seek(Seek::Head)?,
+                Start::Cursor(cursor) => {
+                    journal.seek(Seek::Cursor(cursor.clone()))?;
+                    first = journal
+                        .next_entry()?
+                        .filter(|entry| entry.cursor != *cursor);
+                }
             }
             Ok(Self {
                 journal,
-                boot_id: (start == Start::Boot).then(|| boot_id.to_owned()),
+                boot_id: (*start == Start::Boot).then(|| boot_id.to_owned()),
+                first,
             })
         }
     }
 
     impl Source for LiveSource {
         fn next(&mut self) -> Result<Option<Entry>> {
+            if let Some(entry) = self.first.take() {
+                return Ok(Some(entry));
+            }
             loop {
                 let Some(entry) = self.journal.next_entry()? else {
                     return Ok(None);

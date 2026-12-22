@@ -172,8 +172,13 @@ pub fn run() -> anyhow::Result<()> {
         } else {
             Start::Tail
         };
-        return journal::detect(start, |event| println!("{}", summary(&event)))
-            .context("relago detect stopped");
+        // Detection only: no saved state, and checkpoints are not kept.
+        return journal::detect(&start, &std::collections::BTreeMap::new(), |followed| {
+            if let relago_collect::runner::Followed::Event(event) = followed {
+                println!("{}", summary(&event));
+            }
+        })
+        .context("relago detect stopped");
     }
     // `configure` writes the config, creating it if needed, so it must not
     // need it first.

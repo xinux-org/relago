@@ -2,17 +2,17 @@
 // forwards their events to the agent over D-Bus (RFC 0001 §11 Phase 1;
 // P1-10). The D-Bus interface and `Modal` are the old ones, until the app
 // replaces the agent.
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use anyhow::{bail, Context};
 use relago_collect::fingerprint::fingerprint;
 use relago_collect::runner::live::{runner, LiveSource, Start};
-use relago_collect::runner::{current_boot_id, follow, Ticks};
+use relago_collect::runner::{current_boot_id, follow, Followed, Ticks};
 use relago_collect::summary::{legacy_modal, summary};
-use relago_collect::RawEvent;
 use relago_proto::{Modal, ProblemId, Severity};
 use relago_store::micro::{micro_report, report_id, SendMode, SystemInfo};
-use relago_store::{JsonStore, Limits, ProblemState, ProblemStore, Recorded};
+use relago_store::{DetectorState, JsonStore, Limits, ProblemState, ProblemStore, Recorded};
 use tokio::sync::{mpsc, Mutex};
 use utils::bus::Bus;
 use utils::config::CONFIG;
@@ -45,21 +45,41 @@ impl CrashQueue {
     }
 }
 
-/// Runs the detectors on the journal from `start` on, calling `on_event`
-/// for each event, until the journal fails. Blocking.
-pub fn detect(start: Start, on_event: impl FnMut(RawEvent)) -> anyhow::Result<()> {
+pub fn detect(
+    start: &Start,
+    saved: &BTreeMap<String, DetectorState>,
+    on: impl FnMut(Followed),
+) -> anyhow::Result<()> {
     let boot_id = current_boot_id()?;
     let mut runner = runner(&boot_id);
+    for (id, version) in runner.state_versions() {
+        match saved.get(&id) {
+            Some(state) if state.schema == version => {
+                runner.restore(&id, state.state.clone());
+            }
+            // Until detectors have upgrade functions (store-plan S9).
+            Some(state) => println!(
+                "relago: dropping {id}'s saved state: schema {} is not {version}",
+                state.schema
+            ),
+            None => {}
+        }
+    }
     let mut source = LiveSource::open(&runner, start, &boot_id)?;
     println!(
-        "relago: following the journal with {}",
-        runner.ids().join(", ")
+        "relago: following the journal with {} from {}",
+        runner.ids().join(", "),
+        match start {
+            Start::Tail => "its end".to_owned(),
+            Start::Boot => "the start of this boot".to_owned(),
+            Start::Cursor(cursor) => format!("where it stopped ({cursor})"),
+        }
     );
     let ticks = match start {
-        Start::Tail => Ticks::Live,
+        Start::Tail | Start::Cursor(_) => Ticks::Live,
         Start::Boot => Ticks::WhenIdle,
     };
-    follow(&mut source, &mut runner, ticks, on_event)
+    follow(&mut source, &mut runner, ticks, on)
 }
 
 pub async fn run() -> anyhow::Result<()> {
@@ -106,10 +126,17 @@ pub async fn run() -> anyhow::Result<()> {
         if auto_send { "on" } else { "off" }
     );
 
+    let start = store
+        .state()
+        .journal_cursor
+        .clone()
+        .map_or(Start::Tail, Start::Cursor);
+    let saved = store.state().detectors.clone();
+
     let (events, mut received) = mpsc::unbounded_channel();
     std::thread::spawn(move || {
-        let result = detect(Start::Tail, |event| {
-            events.send(event).ok();
+        let result = detect(&start, &saved, |followed| {
+            events.send(followed).ok();
         });
         if let Err(error) = result {
             eprintln!("relago: journal reader stopped: {error:#}");
@@ -123,10 +150,23 @@ pub async fn run() -> anyhow::Result<()> {
 
     loop {
         tokio::select! {
-            event = received.recv() => {
-                let Some(event) = event else {
-                    store.flush().ok();
-                    bail!("the journal reader stopped");
+            followed = received.recv() => {
+                let event = match followed {
+                    Some(Followed::Event(event)) => *event,
+                    Some(Followed::Checkpoint(checkpoint)) => {
+                        let state = store.state_mut();
+                        state.journal_cursor = Some(checkpoint.cursor);
+                        state.detectors = checkpoint
+                            .detectors
+                            .into_iter()
+                            .map(|saved| (saved.id, DetectorState { schema: saved.schema, state: saved.state }))
+                            .collect();
+                        continue;
+                    }
+                    None => {
+                        store.flush().ok();
+                        bail!("the journal reader stopped");
+                    }
                 };
                 let fingerprint = fingerprint(&event, &secret);
                 let recorded = store.record(&fingerprint, &event);
