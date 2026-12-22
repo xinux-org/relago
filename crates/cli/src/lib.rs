@@ -7,7 +7,7 @@ use relago_collect::runner::live::Start;
 use relago_collect::summary::summary;
 use relago_proto::Subject;
 use relago_store::micro::{micro_report, report_id, SendMode, SystemInfo};
-use relago_store::read_problems;
+use relago_store::{clean, read_problems};
 use report::setup_key;
 use std::process;
 use utils::config::{Config, ConfigLayer, CONFIG};
@@ -61,6 +61,16 @@ pub fn run() -> anyhow::Result<()> {
         )
         .subcommand(Command::new("gui").about("Run notification-report"))
         .subcommand(Command::new("problems").about("List the problems the daemon has stored"))
+        .subcommand(
+            Command::new("clean")
+                .about("Remove the stored problems and the daemon's state, for debugging")
+                .long_about(
+                    "Removes the problem store from the data dir: every problem, the journal \
+                     cursor, detector state and machine secret. The config and keys stay. Stop \
+                     the daemon first, or it writes its state back; when started again it reads \
+                     the journal from its tail.",
+                ),
+        )
         .subcommand(
             Command::new("send")
                 .about("Send the micro report of a stored problem to the server")
@@ -288,6 +298,18 @@ fn handle_matches(matches: &ArgMatches, tmp_dir: String) -> anyhow::Result<()> {
                 );
             }
             println!("{} problems", problems.len());
+            Ok(())
+        }
+        Some(("clean", _)) => {
+            let data_dir = CONFIG.get().data_dir.clone();
+            let removed = clean(&data_dir)
+                .with_context(|| format!("could not clean {}", data_dir.display()))?;
+            for path in &removed {
+                println!("removed {}", path.display());
+            }
+            if removed.is_empty() {
+                println!("nothing to remove in {}", data_dir.display());
+            }
             Ok(())
         }
         Some(("send", sub_matches)) => {

@@ -10,7 +10,7 @@ use anyhow::Result;
 use relago_collect::{ProblemChange, RawEvent};
 use relago_proto::ProblemId;
 
-pub use json::{read_problems, JsonStore};
+pub use json::{clean, read_problems, JsonStore};
 pub use model::{
     Boot, DetectorState, Limits, Occurrence, Problem, ProblemState, Restore, State, SCHEMA,
 };

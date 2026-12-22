@@ -355,6 +355,33 @@ pub fn read_problems(root: &Path) -> Result<Vec<Problem>> {
         .collect())
 }
 
+// Removes everything the store keeps under `root`; returns what was removed.
+//
+// That is the problems, the state (journal cursor, detector state, machine
+// secret) and the empty files. Other files in `root`, such as the config,
+// stay. Run with the daemon stopped: it would write its own copy back.
+pub fn clean(root: &Path) -> Result<Vec<PathBuf>> {
+    let mut removed = Vec::new();
+    let problems = root.join(PROBLEMS);
+    if problems.exists() {
+        fs::remove_dir_all(&problems)
+            .with_context(|| format!("could not remove {}", problems.display()))?;
+        removed.push(problems);
+    }
+    for name in std::iter::once(&STATE_FILE).chain(EMPTY_FILES) {
+        let path = root.join(name);
+        if path.exists() {
+            fs::remove_file(&path)
+                .with_context(|| format!("could not remove {}", path.display()))?;
+            removed.push(path);
+        }
+    }
+    if !removed.is_empty() {
+        sync_dir(root)?;
+    }
+    Ok(removed)
+}
+
 fn read_problem(path: &Path) -> Result<Problem> {
     let problem: Problem = serde_json::from_slice(&fs::read(path)?)?;
     if problem.schema != SCHEMA {
