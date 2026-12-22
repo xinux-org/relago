@@ -57,16 +57,24 @@ let
   service = lib.mkIf cfg.enable {
     services.dbus.packages = dpkgs;
 
-    users.users.${cfg.user} = {
-      description = "relago user";
-      isSystemUser = true;
-      group = cfg.group;
-      home = cfg.data-dir;
-      useDefaultShell = true;
-      extraGroups = [
-        "systemd-journal"
-      ];
-    };
+    users.users = lib.mkMerge [
+      {
+        ${cfg.user} = {
+          description = "relago user";
+          isSystemUser = true;
+          group = cfg.group;
+          home = cfg.data-dir;
+          useDefaultShell = true;
+          extraGroups = [
+            "systemd-journal"
+          ];
+        };
+      }
+      # Desktop users: the reporter reads the config and calls the daemon.
+      (lib.genAttrs cfg.users (_: {
+        extraGroups = [ cfg.group ];
+      }))
+    ];
 
     users.groups = {
       ${cfg.group} = { };
@@ -285,6 +293,17 @@ in
         default = "relago";
         example = "relago";
         description = "Group for running system + acess keys";
+      };
+
+      users = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        example = [ "eshmat" ];
+        description = ''
+          Users added to the relago group, so that their GUI agent can open
+          the reporter: it reads the config and calls the daemon over D-Bus.
+          They must log in again for the group to apply.
+        '';
       };
     };
   };
