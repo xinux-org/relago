@@ -233,6 +233,7 @@ pub fn detect(
     follow(&mut source, &mut runner, ticks, on)
 }
 
+#[allow(clippy::too_many_lines)]
 pub async fn run() -> anyhow::Result<()> {
     // SIGHUP reloads the ignore list (`ignores.json`); handled in the loop.
     let mut hangup = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::hangup())

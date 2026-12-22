@@ -28,7 +28,7 @@ fn events(recording: &str) -> Result<Vec<RawEvent>> {
     ALL.iter()
         .map(|make| {
             let mut bench = DetectorBench::from_export(make(), &input)?;
-            bench.feed_journal().advance(Duration::from_secs(300));
+            bench.feed_journal().advance(Duration::from_mins(5));
             Ok(bench
                 .outputs()
                 .iter()
